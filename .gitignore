@@ -18,3 +18,5 @@ create_additional_providers.py
 create_test_providers.py
 .DS_Store
 .AppleDouble
+taskmate_backup.dump
+taskmate_media_backup.zip
