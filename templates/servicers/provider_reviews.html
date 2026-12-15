@@ -1,0 +1,58 @@
+
+{% extends "servicers/provider_base.html" %}
+
+{% block provider_content %}
+
+<div class="provider-topbar">
+    <div>
+        <h2>Customer Reviews</h2>
+        <p class="provider-muted mb-0">
+            See what customers say about your work.
+        </p>
+    </div>
+
+    <span class="badge bg-warning text-dark fs-6">
+        {{ reviews|length }} Reviews
+    </span>
+</div>
+
+{% for review in reviews %}
+
+<div class="provider-review">
+
+    <div class="d-flex justify-content-between flex-wrap gap-2">
+
+        <strong>
+            {{ review.service_request.service.name }}
+        </strong>
+
+        <span class="text-warning fw-bold">
+            {{ review.rating }}/5 ★
+        </span>
+
+    </div>
+
+    <p class="mb-2 mt-3">
+        {{ review.feedback }}
+    </p>
+
+    <small class="provider-muted">
+        <i class="bi bi-person"></i>
+        {{ review.service_request.customer.username }}
+    </small>
+
+</div>
+
+{% empty %}
+
+<div class="provider-empty">
+    <i class="bi bi-star fs-2"></i>
+    <p class="mb-0 mt-2">
+        You have no customer reviews yet.
+    </p>
+</div>
+
+{% endfor %}
+
+{% endblock %}
+

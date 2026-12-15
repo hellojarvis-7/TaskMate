@@ -1,0 +1,75 @@
+
+{% extends "servicers/provider_base.html" %}
+
+{% block provider_content %}
+
+<div class="provider-topbar">
+    <div>
+        <h2>My Work Portfolio</h2>
+        <p class="provider-muted mb-0">
+            Showcase your completed professional work.
+        </p>
+    </div>
+
+    <a href="{% url 'upload_portfolio_image' %}"
+       class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> Add Work Photo
+    </a>
+</div>
+
+<div class="provider-panel">
+
+    <h5 class="provider-panel-title mb-3">
+        Completed Work Gallery
+    </h5>
+
+    <div class="row g-3">
+
+        {% for item in portfolio_images %}
+            <div class="col-6 col-md-4 col-lg-3">
+
+                <div class="border rounded-3 p-2 h-100">
+
+                    <img src="{{ item.image.url }}"
+                         alt="{{ item.caption|default:'Completed work' }}"
+                         class="provider-portfolio-img">
+
+                    {% if item.caption %}
+                        <p class="small mt-2 mb-0">
+                            {{ item.caption }}
+                        </p>
+                    {% else %}
+                        <p class="small text-muted mt-2 mb-0">
+                            Completed work
+                        </p>
+                    {% endif %}
+
+                    <p class="text-muted small mt-1 mb-0">
+                        Uploaded: {{ item.uploaded_at|date:"d M Y" }}
+                    </p>
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <div class="col-12">
+                <div class="provider-empty">
+                    <i class="bi bi-images fs-2"></i>
+                    <p class="mb-0 mt-2">
+                        You haven't uploaded any work photos yet.
+                    </p>
+                    <p class="small mb-0 mt-1">
+                        Add photos of your completed projects to showcase your skills.
+                    </p>
+                </div>
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

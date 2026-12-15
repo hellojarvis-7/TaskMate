@@ -1,0 +1,176 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-5">
+
+    <a href="{% url 'provider_list' service.id %}"
+       class="btn btn-outline-secondary mb-4">
+        <i class="bi bi-arrow-left"></i> Back to Providers
+    </a>
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="row g-0">
+            <div class="col-md-4">
+                {% if profile.profile_photo %}
+                    <img src="{{ profile.profile_photo.url }}"
+                         class="img-fluid rounded-start w-100"
+                         alt="{{ profile.user.username }}"
+                         style="height:100%; min-height:280px; object-fit:cover;">
+                {% else %}
+                    <div class="bg-light d-flex align-items-center justify-content-center h-100"
+                         style="min-height:280px;">
+                        <i class="bi bi-person-circle text-secondary"
+                           style="font-size:7rem;"></i>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="col-md-8">
+                <div class="card-body p-4">
+                    <h2 class="fw-bold mb-1">
+                        {{ profile.professional_title|default:profile.user.username }}
+                    </h2>
+
+                    <p class="text-muted mb-3">
+                        {{ profile.user.username }}
+                    </p>
+                    <div class="bg-light rounded-3 p-3 mb-3">
+    <h6 class="fw-bold mb-3">Contact Information</h6>
+
+    <p class="mb-2">
+        <i class="bi bi-envelope me-2"></i>
+        <strong>Email:</strong>
+        {{ profile.user.email|default:"Not provided" }}
+    </p>
+
+    <p class="mb-0">
+        <i class="bi bi-telephone me-2"></i>
+        <strong>Phone:</strong>
+        {{ profile.user.phone_number|default:"Not provided" }}
+    </p>
+</div>
+
+                    {% if profile.average_rating %}
+                        <p class="mb-3">
+                            <span class="text-warning">
+                                <i class="bi bi-star-fill"></i>
+                                {{ profile.average_rating|floatformat:1 }}/5
+                            </span>
+                            <span class="text-muted">
+                                ({{ profile.review_count }} reviews)
+                            </span>
+                        </p>
+                    {% else %}
+                        <p class="text-muted">No reviews yet</p>
+                    {% endif %}
+
+                    <p>
+                        <i class="bi bi-briefcase"></i>
+                        <strong>Experience:</strong>
+                        {{ profile.years_experience }} years
+                    </p>
+
+                    {% if profile.service_area %}
+                        <p>
+                            <i class="bi bi-geo-alt"></i>
+                            <strong>Service Area:</strong>
+                            {{ profile.service_area }}
+                        </p>
+                    {% endif %}
+
+                    {% if profile.bio %}
+                        <h5 class="fw-bold mt-4">About Me</h5>
+                        <p class="text-muted">{{ profile.bio|linebreaksbr }}</p>
+                    {% endif %}
+
+                    {% if profile.skills %}
+                        <h5 class="fw-bold mt-4">Skills & Specializations</h5>
+                        <p class="text-muted">{{ profile.skills|linebreaksbr }}</p>
+                    {% endif %}
+
+                    <h5 class="fw-bold mt-4">Services Offered</h5>
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for offered_service in profile.offered_services.all %}
+                            <span class="badge bg-light text-dark border">
+                                {{ offered_service.name }}
+                            </span>
+                        {% empty %}
+                            <span class="text-muted">No services listed.</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+            <h4 class="fw-bold mb-3">Work Portfolio</h4>
+
+            <div class="row g-3">
+                {% for item in profile.portfolio_images.all %}
+                    <div class="col-6 col-md-4">
+                        <div class="border rounded p-2 h-100">
+                            <img src="{{ item.image.url }}"
+                                 alt="{{ item.caption|default:'Portfolio work' }}"
+                                 class="img-fluid rounded"
+                                 style="width:100%; height:200px; object-fit:cover;">
+
+                            {% if item.caption %}
+                                <p class="small mt-2 mb-0">
+                                    {{ item.caption }}
+                                </p>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="col-12">
+                        <p class="text-muted mb-0">
+                            This provider has not uploaded portfolio photos yet.
+                        </p>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+            <h4 class="fw-bold mb-3">Customer Reviews</h4>
+
+            {% for review in reviews %}
+                <div class="border-bottom pb-3 mb-3">
+                    <div class="d-flex justify-content-between flex-wrap">
+                        <strong>{{ review.service_request.customer.username }}</strong>
+                        <span class="text-warning">
+                            {% for number in "12345" %}
+                                {% if forloop.counter <= review.rating %}
+                                    <i class="bi bi-star-fill"></i>
+                                {% else %}
+                                    <i class="bi bi-star"></i>
+                                {% endif %}
+                            {% endfor %}
+                        </span>
+                    </div>
+
+                    <p class="text-muted mb-1">{{ review.feedback }}</p>
+                    <small class="text-muted">
+                        {{ review.created_at|date:"M d, Y" }}
+                    </small>
+                </div>
+            {% empty %}
+                <p class="text-muted mb-0">No customer reviews yet.</p>
+            {% endfor %}
+        </div>
+   </div>
+
+<div class="text-center mt-4">
+    <a href="{% url 'provider_booking_form' service.id profile.user.id %}"
+       class="btn btn-primary btn-lg">
+        <i class="bi bi-calendar-check"></i> Book This Provider
+    </a>
+</div>
+
+</div>
+{% endblock %}

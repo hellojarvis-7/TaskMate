@@ -1,0 +1,96 @@
+
+{% extends "servicers/provider_base.html" %}
+
+{% block provider_content %}
+
+<div class="provider-topbar">
+    <div>
+        <h2>Open Service Requests</h2>
+        <p class="provider-muted mb-0">
+            Find available customer requests and claim suitable jobs.
+        </p>
+    </div>
+
+    <span class="badge bg-success fs-6">
+        {{ open_jobs|length }} Available
+    </span>
+</div>
+
+{% for job in open_jobs %}
+
+<div class="provider-job">
+
+    <div class="d-flex justify-content-between flex-wrap gap-2">
+        <h6>{{ job.service.name }}</h6>
+
+        <span class="badge bg-warning text-dark">
+            New Request
+        </span>
+    </div>
+
+    <div class="provider-job-info mt-2">
+        <strong>Request:</strong> #{{ job.id }}<br>
+        <strong>Customer:</strong> {{ job.customer.username }}<br>
+
+        <strong>Date:</strong>
+        {{ job.scheduled_date|date:"M d, Y H:i" }}<br>
+
+        <strong>Distance:</strong>
+        {% if job.distance_from_customer != None %}
+            {{ job.distance_from_customer }} km
+        {% else %}
+            Location unavailable
+        {% endif %}
+    </div>
+
+    <hr>
+
+    <p class="mb-2">
+        <strong>Address:</strong><br>
+        {{ job.address }}
+    </p>
+
+    <p class="mb-2">
+        <strong>Problem Description:</strong><br>
+        {{ job.notes|default:"No description provided." }}
+    </p>
+
+    {% if job.photos.all %}
+        <strong>Customer Damage Photos:</strong>
+
+        <div class="d-flex flex-wrap gap-2 my-2">
+            {% for photo in job.photos.all %}
+                <a href="{{ photo.image.url }}" target="_blank">
+                    <img src="{{ photo.image.url }}"
+                         alt="Customer damage photo"
+                         style="width:100px;height:100px;object-fit:cover;border-radius:9px;">
+                </a>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <hr>
+
+    <form method="POST" action="{% url 'claim_open_request' job.id %}">
+        {% csrf_token %}
+
+        <button type="submit" class="btn btn-success w-100">
+            <i class="bi bi-hand-index-thumb"></i>
+            Claim This Request
+        </button>
+    </form>
+
+</div>
+
+{% empty %}
+
+<div class="provider-empty">
+    <i class="bi bi-clipboard-check fs-2"></i>
+    <p class="mb-0 mt-2">
+        No new service requests are available.
+    </p>
+</div>
+
+{% endfor %}
+
+{% endblock %}

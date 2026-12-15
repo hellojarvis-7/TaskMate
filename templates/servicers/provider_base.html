@@ -1,0 +1,300 @@
+
+{% extends "base.html" %}
+
+{% block title %}Provider Portal | TaskMates{% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --provider-navy: #172B4D;
+        --provider-blue: #2878D0;
+        --provider-bg: #F4F7FC;
+        --provider-muted: #718096;
+    }
+
+    body {
+        background: var(--provider-bg);
+    }
+
+    .provider-layout {
+        display: flex;
+        min-height: 100vh;
+        margin-top: -1rem;
+        background: var(--provider-bg);
+    }
+
+    .provider-sidebar {
+        width: 250px;
+        flex-shrink: 0;
+        background: var(--provider-navy);
+        color: white;
+        padding: 28px 18px;
+    }
+
+    .provider-brand {
+        font-size: 23px;
+        font-weight: 800;
+        margin-bottom: 35px;
+        padding-left: 12px;
+    }
+
+    .provider-brand span {
+        color: #65B5FF;
+    }
+
+    .provider-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .provider-nav a {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: #D5DEED;
+        text-decoration: none;
+        padding: 13px 14px;
+        border-radius: 10px;
+        font-size: 14px;
+        transition: .2s;
+    }
+
+    .provider-nav a:hover,
+    .provider-nav a.active {
+        background: #29466F;
+        color: white;
+    }
+
+    .provider-nav i {
+        font-size: 18px;
+    }
+
+    .provider-main {
+        flex: 1;
+        min-width: 0;
+        padding: 30px;
+    }
+
+    .provider-topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 25px;
+        flex-wrap: wrap;
+    }
+
+    .provider-topbar h2 {
+        color: var(--provider-navy);
+        font-weight: 800;
+        margin: 0;
+    }
+
+    .provider-muted {
+        color: var(--provider-muted);
+    }
+
+    .provider-panel,
+    .provider-job,
+    .provider-review,
+    .provider-stat {
+        background: white;
+        border: 1px solid #E8EDF5;
+        border-radius: 15px;
+        box-shadow: 0 4px 16px rgba(25, 45, 75, .045);
+    }
+
+    .provider-panel {
+        padding: 23px;
+        margin-bottom: 22px;
+    }
+
+    .provider-panel-title {
+        color: var(--provider-navy);
+        font-size: 19px;
+        font-weight: 800;
+        margin-bottom: 10px;
+    }
+
+    .provider-job {
+        padding: 20px;
+        margin-bottom: 16px;
+    }
+
+    .provider-job h6 {
+        color: var(--provider-navy);
+        font-size: 17px;
+        font-weight: 800;
+    }
+
+    .provider-job-info {
+        font-size: 13px;
+        color: var(--provider-muted);
+        line-height: 1.8;
+    }
+
+    .provider-review {
+        padding: 17px;
+        margin-bottom: 12px;
+    }
+
+    .provider-profile-photo {
+        width: 95px;
+        height: 95px;
+        object-fit: cover;
+        border-radius: 50%;
+        border: 4px solid #EAF3FF;
+    }
+
+    .provider-portfolio-img {
+        width: 100%;
+        height: 180px;
+        object-fit: cover;
+        border-radius: 11px;
+    }
+
+    .provider-service-badge {
+        display: inline-block;
+        background: #EAF3FF;
+        color: #2266AE;
+        border-radius: 20px;
+        padding: 7px 12px;
+        font-size: 12px;
+        font-weight: 700;
+        margin: 4px;
+    }
+
+    .provider-location-status {
+        background: #F0F6FF;
+        padding: 12px;
+        border-radius: 9px;
+        font-size: 13px;
+    }
+
+    .provider-main .form-control {
+        border-radius: 9px;
+        padding: 10px 12px;
+    }
+
+    .provider-main .btn {
+        border-radius: 9px;
+        font-weight: 600;
+    }
+
+    .provider-empty {
+        text-align: center;
+        color: var(--provider-muted);
+        padding: 25px 10px;
+        background: #F8FAFD;
+        border-radius: 10px;
+    }
+
+    @media (max-width: 1000px) {
+        .provider-main {
+            padding: 22px;
+        }
+    }
+
+    @media (max-width: 700px) {
+        .provider-layout {
+            display: block;
+        }
+
+        .provider-sidebar {
+            width: 100%;
+            padding: 15px;
+        }
+
+        .provider-brand {
+            margin-bottom: 12px;
+        }
+
+        .provider-nav {
+            flex-direction: row;
+            flex-wrap: wrap;
+        }
+
+        .provider-nav a {
+            padding: 9px 11px;
+            font-size: 12px;
+        }
+
+        .provider-main {
+            padding: 17px;
+        }
+    }
+</style>
+
+<div class="provider-layout">
+
+    <aside class="provider-sidebar">
+        <div class="provider-brand">Task<span>Mates</span></div>
+
+        <nav class="provider-nav">
+
+            <a href="{% url 'servicer_dashboard' %}"
+               class="{% if active_page == 'dashboard' %}active{% endif %}">
+                <i class="bi bi-grid"></i> Dashboard
+            </a>
+
+            <a href="{% url 'provider_profile' %}"
+               class="{% if active_page == 'profile' %}active{% endif %}">
+                <i class="bi bi-person"></i> My Profile
+            </a>
+
+            <a href="{% url 'provider_portfolio' %}"
+               class="{% if active_page == 'portfolio' %}active{% endif %}">
+                <i class="bi bi-images"></i> My Portfolio
+            </a>
+
+            <a href="{% url 'provider_jobs' %}"
+               class="{% if active_page == 'jobs' %}active{% endif %}">
+                <i class="bi bi-briefcase"></i> My Jobs
+            </a>
+
+            <a href="{% url 'provider_open_requests' %}"
+               class="{% if active_page == 'open_requests' %}active{% endif %}">
+                <i class="bi bi-clipboard-check"></i> Open Requests
+            </a>
+
+            <a href="{% url 'provider_reviews' %}"
+               class="{% if active_page == 'reviews' %}active{% endif %}">
+                <i class="bi bi-star"></i> Customer Reviews
+            </a>
+
+            <a href="{% url 'provider_location' %}"
+               class="{% if active_page == 'location' %}active{% endif %}">
+                <i class="bi bi-geo-alt"></i> My Location
+            </a>
+
+            <a href="{% url 'edit_provider_profile' %}"
+               class="{% if active_page == 'edit_profile' %}active{% endif %}">
+                <i class="bi bi-gear"></i> Edit Profile
+            </a>
+
+        </nav>
+    </aside>
+
+    <main class="provider-main">
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show">
+                    {{ message }}
+                    <button type="button" class="btn-close"
+                            data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        {% block provider_content %}
+        {% endblock %}
+
+    </main>
+</div>
+
+{% block provider_scripts %}
+{% endblock %}
+
+{% endblock %}

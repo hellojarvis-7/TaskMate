@@ -1,0 +1,836 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+    :root {
+        --tm-navy: #172b4d;
+        --tm-blue: #2878d0;
+        --tm-bg: #f4f7fc;
+        --tm-muted: #718096;
+    }
+
+    body {
+        background: var(--tm-bg);
+    }
+
+    .tm-layout {
+        display: flex;
+        min-height: 100vh;
+        margin: -1rem 0 0;
+    }
+
+    .tm-sidebar {
+        width: 245px;
+        flex-shrink: 0;
+        background: var(--tm-navy);
+        color: white;
+        padding: 28px 18px;
+    }
+
+    .tm-brand {
+        font-size: 25px;
+        font-weight: 800;
+        margin-bottom: 38px;
+        letter-spacing: .3px;
+    }
+
+    .tm-brand i {
+        color: #66b2ff;
+        margin-right: 8px;
+    }
+
+    .tm-nav a {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        color: #d7e3f4;
+        text-decoration: none;
+        padding: 13px 15px;
+        border-radius: 10px;
+        margin-bottom: 8px;
+        transition: .2s;
+    }
+
+    .tm-nav a:hover,
+    .tm-nav a.active {
+        background: #2b4770;
+        color: white;
+    }
+
+    .tm-nav i {
+        font-size: 19px;
+    }
+
+    .tm-main {
+        flex: 1;
+        min-width: 0;
+        padding: 30px;
+    }
+
+    .tm-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .tm-topbar h2 {
+        color: var(--tm-navy);
+        font-weight: 800;
+        margin: 0;
+    }
+
+    .tm-profile-btn {
+        border: 1px solid #dce4ef;
+        background: white;
+        color: var(--tm-navy);
+        border-radius: 10px;
+        padding: 10px 16px;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .tm-hero {
+        min-height: 230px;
+        border-radius: 18px;
+        padding: 35px;
+        display: flex;
+        align-items: center;
+        color: white;
+        background:
+            linear-gradient(90deg, rgba(16, 39, 72, .96), rgba(16, 39, 72, .48)),
+            url("https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=1600&q=85")
+            center 45% / cover;
+        box-shadow: 0 8px 25px rgba(23, 43, 77, .12);
+        margin-bottom: 28px;
+    }
+
+    .tm-hero h2 {
+        font-weight: 800;
+        font-size: 30px;
+    }
+
+    .tm-hero p {
+        color: #e1eaf6;
+        max-width: 520px;
+    }
+
+    .tm-section-title {
+        color: var(--tm-navy);
+        font-weight: 800;
+        margin-bottom: 18px;
+    }
+
+    .tm-stat {
+        background: white;
+        border-radius: 15px;
+        padding: 21px;
+        height: 100%;
+        box-shadow: 0 3px 14px rgba(23, 43, 77, .05);
+        border: 1px solid #edf1f7;
+    }
+
+    .tm-stat-icon {
+        width: 47px;
+        height: 47px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 13px;
+        font-size: 22px;
+        margin-bottom: 15px;
+    }
+
+    .tm-stat h3 {
+        font-size: 29px;
+        font-weight: 800;
+        color: var(--tm-navy);
+        margin: 0;
+    }
+
+    .tm-stat p {
+        color: var(--tm-muted);
+        margin: 4px 0 0;
+        font-size: 14px;
+    }
+
+    .tm-panel {
+        background: white;
+        border: 1px solid #edf1f7;
+        border-radius: 16px;
+        padding: 23px;
+        box-shadow: 0 3px 14px rgba(23, 43, 77, .04);
+    }
+
+    .tm-filter {
+        border: 1px solid #dce4ef;
+        background: white;
+        color: #53657d;
+        border-radius: 20px;
+        padding: 7px 15px;
+        font-size: 13px;
+        margin: 0 5px 8px 0;
+    }
+
+    .tm-filter.active {
+        background: var(--tm-blue);
+        color: white;
+        border-color: var(--tm-blue);
+    }
+
+    .tm-booking {
+        border: 1px solid #e7edf5;
+        border-radius: 13px;
+        padding: 20px;
+        margin-top: 16px;
+        background: white;
+    }
+
+    .tm-booking h5 {
+        color: var(--tm-navy);
+        font-weight: 750;
+    }
+
+    .tm-detail {
+        color: #53657d;
+        font-size: 14px;
+        margin-bottom: 9px;
+        overflow-wrap: anywhere;
+    }
+
+    .tm-detail i {
+        color: var(--tm-blue);
+        width: 21px;
+        display: inline-block;
+    }
+
+    .tm-status {
+        display: inline-block;
+        padding: 6px 11px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .tm-pending { background: #fff1d6; color: #9a6200; }
+    .tm-quoted { background: #dff4ff; color: #0875a5; }
+    .tm-accepted { background: #e1edff; color: #2458a6; }
+    .tm-completed { background: #dcf8e8; color: #16834a; }
+    .tm-rejected { background: #ffe3e3; color: #bd3030; }
+    .tm-cancelled { background: #e9edf2; color: #586575; }
+
+    .tm-photo {
+        width: 105px;
+        height: 85px;
+        object-fit: cover;
+        border-radius: 9px;
+        border: 1px solid #e1e7ef;
+    }
+
+    .tm-service-card {
+        background: white;
+        border: 1px solid #edf1f7;
+        border-radius: 15px;
+        padding: 22px;
+        height: 100%;
+        transition: .2s;
+    }
+
+    .tm-service-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 22px rgba(23, 43, 77, .09);
+    }
+
+    .tm-service-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #edf5ff;
+        color: var(--tm-blue);
+        font-size: 25px;
+        margin-bottom: 15px;
+    }
+
+    .tm-service-card h5 {
+        color: var(--tm-navy);
+        font-weight: 750;
+    }
+
+    .tm-service-card p {
+        color: var(--tm-muted);
+        font-size: 14px;
+        min-height: 65px;
+    }
+
+    .tm-search {
+        border-radius: 11px;
+        padding: 13px 16px;
+        border: 1px solid #dce4ef;
+    }
+
+    .tm-footer-note {
+        background: #eaf3ff;
+        border-radius: 13px;
+        padding: 18px;
+        color: #244d7d;
+    }
+
+    @media (max-width: 850px) {
+        .tm-layout {
+            display: block;
+        }
+
+        .tm-sidebar {
+            width: 100%;
+            padding: 15px;
+        }
+
+        .tm-brand {
+            margin-bottom: 13px;
+        }
+
+        .tm-nav {
+            display: flex;
+            overflow-x: auto;
+            gap: 5px;
+        }
+
+        .tm-nav a {
+            white-space: nowrap;
+            margin: 0;
+            padding: 10px 12px;
+        }
+
+        .tm-main {
+            padding: 18px;
+        }
+
+        .tm-hero {
+            padding: 25px;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .tm-topbar {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .tm-hero h2 {
+            font-size: 24px;
+        }
+
+        .tm-panel {
+            padding: 15px;
+        }
+    }
+</style>
+
+<div class="tm-layout">
+
+    <!-- Sidebar -->
+    <aside class="tm-sidebar">
+        <div class="tm-brand">
+            <i class="bi bi-tools"></i>TaskMates
+        </div>
+
+        <nav class="tm-nav">
+            <a href="#overview" class="active">
+                <i class="bi bi-grid"></i> Dashboard
+            </a>
+
+            <a href="#bookings">
+                <i class="bi bi-calendar-check"></i> My Bookings
+            </a>
+
+            <a href="#services">
+                <i class="bi bi-tools"></i> Find Services
+            </a>
+
+            <a href="{% url 'customer_profile' %}">
+                <i class="bi bi-person-circle"></i> My Profile
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Dashboard -->
+    <main class="tm-main">
+
+        <div class="tm-topbar">
+            <div>
+                <h2>Customer Dashboard</h2>
+                <small class="text-muted">Manage your home services in one place.</small>
+            </div>
+
+            <a href="{% url 'customer_profile' %}" class="tm-profile-btn">
+                <i class="bi bi-person-circle me-2"></i>My Profile
+            </a>
+        </div>
+
+        <!-- Welcome Banner -->
+        <section class="tm-hero" id="overview">
+            <div>
+                <h2>Hello, {{ request.user.first_name|default:request.user.username }}!</h2>
+                <p>
+                    Welcome to TaskMates. Find trusted professionals,
+                    book home services, and manage your appointments easily.
+                </p>
+                <a href="#services" class="btn btn-light fw-bold mt-2">
+                    <i class="bi bi-search me-2"></i>Explore Services
+                </a>
+            </div>
+        </section>
+
+        <!-- Statistics -->
+        <section class="mb-4">
+            <h4 class="tm-section-title">Your Booking Overview</h4>
+
+            <div class="row g-3">
+
+                <div class="col-6 col-lg-3">
+                    <div class="tm-stat">
+                        <div class="tm-stat-icon" style="background:#e5efff;color:#2878d0;">
+                            <i class="bi bi-calendar-check"></i>
+                        </div>
+                        <h3>{{ total_bookings }}</h3>
+                        <p>Total Bookings</p>
+                    </div>
+                </div>
+
+                <div class="col-6 col-lg-3">
+                    <div class="tm-stat">
+                        <div class="tm-stat-icon" style="background:#fff1d6;color:#bd7b08;">
+                            <i class="bi bi-clock-history"></i>
+                        </div>
+                        <h3>{{ active_bookings }}</h3>
+                        <p>Active Bookings</p>
+                    </div>
+                </div>
+
+                <div class="col-6 col-lg-3">
+                    <div class="tm-stat">
+                        <div class="tm-stat-icon" style="background:#dcf8e8;color:#16834a;">
+                            <i class="bi bi-check-circle"></i>
+                        </div>
+                        <h3>{{ completed_bookings }}</h3>
+                        <p>Completed</p>
+                    </div>
+                </div>
+
+                <div class="col-6 col-lg-3">
+                    <div class="tm-stat">
+                        <div class="tm-stat-icon" style="background:#ffe3e3;color:#bd3030;">
+                            <i class="bi bi-x-circle"></i>
+                        </div>
+                        <h3>{{ cancelled_bookings }}</h3>
+                        <p>Cancelled</p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Booking History -->
+        <section class="tm-panel mb-4" id="bookings">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div>
+                    <h4 class="tm-section-title mb-1">Recent Bookings</h4>
+                    <small class="text-muted">Track your service requests and quotations.</small>
+                </div>
+                <i class="bi bi-calendar2-week fs-3 text-primary"></i>
+            </div>
+
+            <div class="mt-3" id="bookingFilters">
+                <button type="button" class="tm-filter active" data-filter="all">All</button>
+                <button type="button" class="tm-filter" data-filter="PENDING">Pending</button>
+                <button type="button" class="tm-filter" data-filter="QUOTED">Quotations</button>
+                <button type="button" class="tm-filter" data-filter="ACCEPTED">Accepted</button>
+                <button type="button" class="tm-filter" data-filter="COMPLETED">Completed</button>
+                <button type="button" class="tm-filter" data-filter="CANCELLED">Cancelled</button>
+                <button type="button" class="tm-filter" data-filter="REJECTED">Rejected</button>
+            </div>
+
+            <div id="bookingList">
+
+                {% for booking in history %}
+
+                <div class="tm-booking booking-item" data-status="{{ booking.status }}">
+
+                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                        <div>
+                            <h5 class="mb-1">{{ booking.service.name }}</h5>
+                            <small class="text-muted">
+                                Booking #{{ booking.id }} ·
+                                {{ booking.request_date|date:"M d, Y H:i" }}
+                            </small>
+                        </div>
+
+                        <div>
+                            {% if booking.status == 'PENDING' %}
+                                <span class="tm-status tm-pending">Pending</span>
+                            {% elif booking.status == 'QUOTED' %}
+                                <span class="tm-status tm-quoted">Quotation Received</span>
+                            {% elif booking.status == 'ACCEPTED' %}
+                                <span class="tm-status tm-accepted">Accepted</span>
+                            {% elif booking.status == 'COMPLETED' %}
+                                <span class="tm-status tm-completed">Completed</span>
+                            {% elif booking.status == 'REJECTED' %}
+                                <span class="tm-status tm-rejected">Rejected</span>
+                            {% elif booking.status == 'CANCELLED' %}
+                                <span class="tm-status tm-cancelled">Cancelled</span>
+                            {% else %}
+                                <span class="tm-status tm-cancelled">{{ booking.status }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <div class="row">
+                        <div class="col-md-6">
+
+                            <p class="tm-detail">
+                                <i class="bi bi-person"></i>
+                                <strong>Provider:</strong>
+                                {% if booking.servicer %}
+                                    {{ booking.servicer.username }}
+                                {% else %}
+                                    Not assigned yet
+                                {% endif %}
+                            </p>
+
+                            {% if booking.servicer %}
+                            <p class="tm-detail">
+                                <i class="bi bi-geo-alt"></i>
+                                <strong>Distance:</strong>
+                                {% if booking.distance_from_provider != None %}
+                                    {{ booking.distance_from_provider }} km
+                                {% else %}
+                                    Location unavailable
+                                {% endif %}
+                            </p>
+                            {% endif %}
+
+                            <p class="tm-detail">
+                                <i class="bi bi-calendar-event"></i>
+                                <strong>Scheduled:</strong>
+                                {{ booking.scheduled_date|date:"M d, Y H:i" }}
+                            </p>
+
+                            <p class="tm-detail">
+                                <i class="bi bi-geo-alt-fill"></i>
+                                <strong>Address:</strong> {{ booking.address }}
+                            </p>
+
+                        </div>
+
+                        <div class="col-md-6">
+                            {% if booking.notes %}
+                            <p class="tm-detail">
+                                <i class="bi bi-card-text"></i>
+                                <strong>Problem Description:</strong><br>
+                                {{ booking.notes }}
+                            </p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    {% if booking.photos.all %}
+                        <div class="mt-3">
+                            <p class="fw-bold mb-2">
+                                <i class="bi bi-camera me-1 text-primary"></i>
+                                Uploaded Photos
+                            </p>
+
+                            <div class="d-flex flex-wrap gap-2">
+                                {% for photo in booking.photos.all %}
+                                    <a href="{{ photo.image.url }}" target="_blank">
+                                        <img src="{{ photo.image.url }}"
+                                             alt="Damage photo"
+                                             class="tm-photo">
+                                    </a>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    {% if booking.status == 'QUOTED' %}
+                        <div class="mt-3 p-3 rounded" style="background:#edf5ff;">
+                            <h5 class="fw-bold text-primary">
+                                <i class="bi bi-file-earmark-text me-2"></i>
+                                Provider's Quotation
+                            </h5>
+
+                            <h3 class="fw-bold text-dark">Rs. {{ booking.quote_amount }}</h3>
+
+                            <p>{{ booking.quote_explanation }}</p>
+
+                            <div class="d-flex gap-2 flex-wrap">
+                                <form method="POST" action="{% url 'accept_quote' booking.id %}">
+                                    {% csrf_token %}
+                                    <button class="btn btn-success" type="submit">
+                                        <i class="bi bi-check-circle me-1"></i>
+                                        Accept Quotation
+                                    </button>
+                                </form>
+
+                                <form method="POST" action="{% url 'reject_quote' booking.id %}">
+                                    {% csrf_token %}
+                                    <button class="btn btn-outline-danger" type="submit">
+                                        <i class="bi bi-x-circle me-1"></i>
+                                        Reject Quotation
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    {% if booking.status == 'ACCEPTED' %}
+                        <p class="text-primary fw-bold mt-3">
+                            <i class="bi bi-check-circle me-1"></i>
+                            Accepted quotation: Rs. {{ booking.quote_amount }}
+                        </p>
+                    {% endif %}
+
+                    {% if booking.status == 'PENDING' or booking.status == 'QUOTED' or booking.status == 'ACCEPTED' %}
+                        <form method="POST"
+                              action="{% url 'cancel_booking' booking.id %}"
+                              class="mt-3"
+                              onsubmit="return confirm('Are you sure you want to cancel this booking?');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline-danger btn-sm">
+                                <i class="bi bi-x-circle me-1"></i>Cancel Booking
+                            </button>
+                        </form>
+                    {% endif %}
+
+                    {% if booking.status == 'COMPLETED' %}
+                        {% if booking.review %}
+                            <div class="mt-3">
+                                <p class="text-warning fw-bold mb-1">
+                                    <i class="bi bi-star-fill"></i>
+                                    {{ booking.review.rating }}/5
+                                </p>
+                                <p class="text-muted mb-0">{{ booking.review.feedback }}</p>
+                            </div>
+                        {% else %}
+                            <button class="btn btn-outline-primary btn-sm mt-3"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#reviewModal{{ booking.id }}">
+                                <i class="bi bi-star me-1"></i>Leave Review
+                            </button>
+                        {% endif %}
+                    {% endif %}
+
+                </div>
+
+                {% if booking.status == 'COMPLETED' and not booking.review %}
+                <div class="modal fade" id="reviewModal{{ booking.id }}" tabindex="-1">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <form method="POST" action="{% url 'submit_review' booking.id %}">
+                                {% csrf_token %}
+
+                                <div class="modal-header">
+                                    <h5 class="modal-title">Submit Review</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+
+                                <div class="modal-body">
+                                    <label class="form-label">Rating</label>
+                                    <select name="rating" class="form-select mb-3" required>
+                                        <option value="5">5 - Excellent</option>
+                                        <option value="4">4 - Good</option>
+                                        <option value="3">3 - Average</option>
+                                        <option value="2">2 - Poor</option>
+                                        <option value="1">1 - Terrible</option>
+                                    </select>
+
+                                    <label class="form-label">Feedback</label>
+                                    <textarea name="feedback"
+                                              class="form-control"
+                                              rows="3"
+                                              required></textarea>
+                                </div>
+
+                                <div class="modal-footer">
+                                    <button class="btn btn-primary w-100" type="submit">
+                                        Submit Review
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% empty %}
+                    <div class="text-center py-5">
+                        <i class="bi bi-calendar-x display-4 text-muted"></i>
+                        <h5 class="mt-3">No bookings yet</h5>
+                        <p class="text-muted">Find a service below to get started.</p>
+                    </div>
+                {% endfor %}
+
+                <div id="noBookingsFound" class="text-center text-muted py-4 d-none">
+                    No bookings found in this category.
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Find Services -->
+        <section id="services" class="mb-4">
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                <div>
+                    <h4 class="tm-section-title mb-1">Find a Service</h4>
+                    <small class="text-muted">Choose the service you need.</small>
+                </div>
+                <i class="bi bi-tools fs-3 text-primary"></i>
+            </div>
+
+            <input type="text"
+                   id="serviceSearch"
+                   class="form-control tm-search mb-3"
+                   placeholder="Search services... e.g. fan repair, AC problem, plumbing">
+
+            <p id="noServicesFound" class="text-muted d-none">
+                No matching services found. Try another search.
+            </p>
+
+            <div class="row g-3">
+
+                {% for service in services %}
+                <div class="col-md-6 col-xl-4 service-card"
+                     data-search="{{ service.name|lower }} {{ service.description|lower }}">
+
+                    <div class="tm-service-card">
+
+                        <div class="tm-service-icon">
+                            {% if 'plumb' in service.name|lower %}
+                                <i class="bi bi-droplet"></i>
+                            {% elif 'electric' in service.name|lower or 'wiring' in service.name|lower or 'light' in service.name|lower %}
+                                <i class="bi bi-lightning-charge"></i>
+                            {% elif 'clean' in service.name|lower or 'wash' in service.name|lower %}
+                                <i class="bi bi-stars"></i>
+                            {% elif 'fan' in service.name|lower or 'air conditioning' in service.name|lower %}
+                                <i class="bi bi-wind"></i>
+                            {% elif 'refrigerator' in service.name|lower or 'washing machine' in service.name|lower %}
+                                <i class="bi bi-house-gear"></i>
+                            {% elif 'geyser' in service.name|lower %}
+                                <i class="bi bi-thermometer-half"></i>
+                            {% else %}
+                                <i class="bi bi-tools"></i>
+                            {% endif %}
+                        </div>
+
+                        <h5>{{ service.name }}</h5>
+                        <p>{{ service.description }}</p>
+
+                        <a href="{% url 'provider_list' service.id %}"
+                           class="btn btn-primary w-100">
+                            <i class="bi bi-people me-1"></i>Choose Provider
+                        </a>
+
+                        <a href="{% url 'open_request_form' service.id %}"
+                           class="btn btn-outline-success w-100 mt-2">
+                            <i class="bi bi-megaphone me-1"></i>Post Open Request
+                        </a>
+
+                    </div>
+                </div>
+                {% empty %}
+                    <div class="col-12">
+                        <p class="text-muted">No services are currently available.</p>
+                    </div>
+                {% endfor %}
+
+            </div>
+        </section>
+
+        <div class="tm-footer-note">
+            <i class="bi bi-shield-check fs-4 me-2"></i>
+            <strong>TaskMates Promise:</strong>
+            Find services, compare professionals, and manage your bookings in one place.
+        </div>
+
+    </main>
+</div>
+
+<!-- Booking Filters and Service Search -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    // Booking status filters
+    const filterButtons = document.querySelectorAll('.tm-filter');
+    const bookingItems = document.querySelectorAll('.booking-item');
+    const noBookings = document.getElementById('noBookingsFound');
+
+    filterButtons.forEach(function (button) {
+        button.addEventListener('click', function () {
+
+            filterButtons.forEach(function (item) {
+                item.classList.remove('active');
+            });
+
+            this.classList.add('active');
+
+            const selectedFilter = this.dataset.filter;
+            let visibleCount = 0;
+
+            bookingItems.forEach(function (booking) {
+                const matches =
+                    selectedFilter === 'all' ||
+                    booking.dataset.status === selectedFilter;
+
+                booking.classList.toggle('d-none', !matches);
+
+                if (matches) {
+                    visibleCount++;
+                }
+            });
+
+            noBookings.classList.toggle('d-none', visibleCount > 0);
+        });
+    });
+
+    // Service search
+    const searchInput = document.getElementById('serviceSearch');
+    const serviceCards = document.querySelectorAll('.service-card');
+    const noServices = document.getElementById('noServicesFound');
+
+    if (searchInput) {
+        searchInput.addEventListener('input', function () {
+
+            const searchText = this.value.toLowerCase().trim();
+            let visibleCount = 0;
+
+            serviceCards.forEach(function (card) {
+                const searchableText = card.dataset.search.toLowerCase();
+                const matches = searchableText.includes(searchText);
+
+                card.classList.toggle('d-none', !matches);
+
+                if (matches) {
+                    visibleCount++;
+                }
+            });
+
+            noServices.classList.toggle(
+                'd-none',
+                visibleCount > 0 || searchText === ''
+            );
+        });
+    }
+
+});
+</script>
+
+{% endblock %}

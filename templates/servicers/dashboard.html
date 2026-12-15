@@ -1,0 +1,162 @@
+
+{% extends "servicers/provider_base.html" %}
+
+{% block provider_content %}
+
+<div class="provider-topbar">
+    <div>
+        <h2>Provider Dashboard</h2>
+        <p class="provider-muted mb-0">
+            Welcome, {{ request.user.username }}! Manage your work and grow your business.
+        </p>
+    </div>
+</div>
+
+<!-- Summary Cards -->
+<div class="row g-4 mb-4">
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="provider-panel h-100">
+            <div class="d-flex align-items-center gap-3">
+                <i class="bi bi-briefcase fs-2 text-primary"></i>
+                <div>
+                    <h3 class="fw-bold mb-0">{{ assigned_jobs|length }}</h3>
+                    <span class="provider-muted">Assigned Jobs</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="provider-panel h-100">
+            <div class="d-flex align-items-center gap-3">
+                <i class="bi bi-clipboard-check fs-2 text-success"></i>
+                <div>
+                    <h3 class="fw-bold mb-0">{{ open_jobs|length }}</h3>
+                    <span class="provider-muted">Open Requests</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="provider-panel h-100">
+            <div class="d-flex align-items-center gap-3">
+                <i class="bi bi-star fs-2 text-warning"></i>
+                <div>
+                    <h3 class="fw-bold mb-0">{{ reviews|length }}</h3>
+                    <span class="provider-muted">Customer Reviews</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="provider-panel h-100">
+            <div class="d-flex align-items-center gap-3">
+                <i class="bi bi-award fs-2 text-info"></i>
+                <div>
+                    <h3 class="fw-bold mb-0">
+                        {{ profile.years_experience|default:0 }}
+                    </h3>
+                    <span class="provider-muted">Years Experience</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Welcome Panel -->
+<div class="provider-panel mb-4">
+    <div class="row align-items-center g-3">
+
+        <div class="col-md-8">
+            <h4 class="fw-bold mb-2" style="color:#172B4D;">
+                Welcome to Your Provider Portal!
+            </h4>
+
+            <p class="provider-muted mb-0">
+                Manage your professional profile, showcase completed work,
+                respond to customer requests, send quotations and track your jobs.
+            </p>
+        </div>
+
+        <div class="col-md-4 text-md-end">
+            <a href="{% url 'provider_open_requests' %}"
+               class="btn btn-primary">
+                <i class="bi bi-search"></i> Find New Jobs
+            </a>
+        </div>
+
+    </div>
+</div>
+
+<!-- Quick Access -->
+<div class="provider-panel">
+
+    <h5 class="provider-panel-title mb-3">
+        Quick Access
+    </h5>
+
+    <div class="row g-3">
+
+        <div class="col-md-6 col-lg-4">
+            <a href="{% url 'provider_profile' %}"
+               class="btn btn-light border w-100 text-start p-3">
+                <i class="bi bi-person-circle text-primary fs-4"></i>
+                <strong class="d-block mt-2">My Profile</strong>
+                <small class="text-muted">View your professional information.</small>
+            </a>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <a href="{% url 'provider_portfolio' %}"
+               class="btn btn-light border w-100 text-start p-3">
+                <i class="bi bi-images text-primary fs-4"></i>
+                <strong class="d-block mt-2">My Portfolio</strong>
+                <small class="text-muted">Showcase your completed projects.</small>
+            </a>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <a href="{% url 'provider_jobs' %}"
+               class="btn btn-light border w-100 text-start p-3">
+                <i class="bi bi-briefcase text-primary fs-4"></i>
+                <strong class="d-block mt-2">My Jobs</strong>
+                <small class="text-muted">Manage assignments and quotations.</small>
+            </a>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <a href="{% url 'provider_open_requests' %}"
+               class="btn btn-light border w-100 text-start p-3">
+                <i class="bi bi-clipboard-check text-primary fs-4"></i>
+                <strong class="d-block mt-2">Open Requests</strong>
+                <small class="text-muted">Find and claim available jobs.</small>
+            </a>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <a href="{% url 'provider_reviews' %}"
+               class="btn btn-light border w-100 text-start p-3">
+                <i class="bi bi-star text-primary fs-4"></i>
+                <strong class="d-block mt-2">Customer Reviews</strong>
+                <small class="text-muted">Read customer feedback.</small>
+            </a>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <a href="{% url 'provider_location' %}"
+               class="btn btn-light border w-100 text-start p-3">
+                <i class="bi bi-geo-alt text-primary fs-4"></i>
+                <strong class="d-block mt-2">My Location</strong>
+                <small class="text-muted">Manage your service location.</small>
+            </a>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

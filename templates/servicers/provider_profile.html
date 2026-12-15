@@ -1,0 +1,114 @@
+
+{% extends "servicers/provider_base.html" %}
+
+{% block provider_content %}
+
+<div class="provider-topbar">
+    <div>
+        <h2>My Profile</h2>
+        <p class="provider-muted mb-0">
+            View your professional information and services.
+        </p>
+    </div>
+
+    <a href="{% url 'edit_provider_profile' %}"
+       class="btn btn-primary">
+        <i class="bi bi-pencil-square"></i> Edit Profile
+    </a>
+</div>
+
+<div class="provider-panel">
+
+    <div class="d-flex flex-wrap align-items-center gap-4 mb-4">
+
+        {% if profile.profile_photo %}
+            <img src="{{ profile.profile_photo.url }}"
+                 alt="Provider Profile"
+                 class="provider-profile-photo">
+        {% else %}
+            <div class="provider-profile-photo d-flex align-items-center justify-content-center bg-light">
+                <i class="bi bi-person fs-1 text-secondary"></i>
+            </div>
+        {% endif %}
+
+        <div>
+            <h3 class="fw-bold mb-1" style="color:#172B4D;">
+                {{ profile.professional_title|default:request.user.username }}
+            </h3>
+
+            <p class="provider-muted mb-1">
+                <i class="bi bi-person"></i>
+                {{ request.user.get_full_name|default:request.user.username }}
+            </p>
+
+            <p class="provider-muted mb-1">
+                <i class="bi bi-award"></i>
+                {{ profile.years_experience }} years of experience
+            </p>
+
+            <p class="provider-muted mb-0">
+                <i class="bi bi-geo-alt"></i>
+                {{ profile.service_area|default:"Service area not specified" }}
+            </p>
+        </div>
+
+    </div>
+
+    <hr>
+
+    <div class="row g-4">
+
+        <div class="col-md-6">
+            <h5 class="fw-bold">About Me</h5>
+            <p class="provider-muted">
+                {{ profile.bio|default:"No profile description added yet." }}
+            </p>
+        </div>
+
+        <div class="col-md-6">
+            <h5 class="fw-bold">Skills and Specializations</h5>
+            <p class="provider-muted">
+                {{ profile.skills|default:"No skills added yet." }}
+            </p>
+        </div>
+
+    </div>
+
+    <hr>
+
+    <h5 class="fw-bold mb-3">Services Offered</h5>
+
+    {% for service in profile.offered_services.all %}
+        <span class="provider-service-badge">
+            {{ service.name }}
+        </span>
+    {% empty %}
+        <p class="provider-muted">No services selected.</p>
+    {% endfor %}
+
+    <hr>
+
+    <h5 class="fw-bold mb-3">Working Availability</h5>
+
+    <p class="provider-muted mb-2">
+        <strong>Working Days:</strong>
+        {% for day in profile.working_days %}
+            {{ day }}{% if not forloop.last %}, {% endif %}
+        {% empty %}
+            Not configured
+        {% endfor %}
+    </p>
+
+    <p class="provider-muted mb-0">
+        <strong>Working Hours:</strong>
+        {% if profile.working_start_time and profile.working_end_time %}
+            {{ profile.working_start_time|time:"g:i A" }}
+            – {{ profile.working_end_time|time:"g:i A" }}
+        {% else %}
+            Not configured
+        {% endif %}
+    </p>
+
+</div>
+
+{% endblock %}

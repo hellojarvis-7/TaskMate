@@ -1,0 +1,121 @@
+
+{% extends "servicers/provider_base.html" %}
+
+{% block provider_content %}
+
+<div class="provider-topbar">
+    <div>
+        <h2>My Service Location</h2>
+        <p class="provider-muted mb-0">
+            Save your current location so customers can estimate the distance to you.
+        </p>
+    </div>
+</div>
+
+<div class="provider-panel">
+
+    <h5 class="provider-panel-title">
+        <i class="bi bi-geo-alt"></i> Location Settings
+    </h5>
+
+    <p class="provider-muted small">
+        Use GPS to detect your current location, enter or confirm your address, and save it.
+    </p>
+
+    <p id="locationStatus" class="provider-location-status">
+        {% if request.user.latitude != None and request.user.longitude != None %}
+            <i class="bi bi-check-circle-fill text-success"></i>
+            Location saved:
+            {{ request.user.location_address|default:"GPS coordinates saved" }}
+        {% else %}
+            <i class="bi bi-exclamation-circle text-warning"></i>
+            No location saved yet.
+        {% endif %}
+    </p>
+
+    <form method="POST"
+          action="{% url 'save_provider_location' %}"
+          id="locationForm">
+
+        {% csrf_token %}
+
+        <input type="hidden" name="latitude" id="latitude">
+        <input type="hidden" name="longitude" id="longitude">
+
+        <div class="mb-3">
+            <label class="form-label fw-bold">
+                Your Location Address
+            </label>
+
+            <input type="text"
+                   name="location_address"
+                   id="locationAddress"
+                   class="form-control"
+                   value="{{ request.user.location_address|default:'' }}"
+                   placeholder="Enter your area, street, or locality">
+        </div>
+
+        <button type="button"
+                class="btn btn-primary"
+                id="getLocationBtn">
+            <i class="bi bi-geo-alt"></i> Use My Current Location
+        </button>
+
+        <button type="submit"
+                class="btn btn-success d-none"
+                id="saveLocationBtn">
+            <i class="bi bi-check-circle"></i> Save Location
+        </button>
+
+    </form>
+
+</div>
+
+{% endblock %}
+
+{% block provider_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const locationBtn = document.getElementById('getLocationBtn');
+    const saveBtn = document.getElementById('saveLocationBtn');
+    const latitudeInput = document.getElementById('latitude');
+    const longitudeInput = document.getElementById('longitude');
+    const addressInput = document.getElementById('locationAddress');
+    const status = document.getElementById('locationStatus');
+
+    if (!locationBtn || !saveBtn || !status) {
+        return;
+    }
+
+    locationBtn.addEventListener('click', function () {
+        if (!navigator.geolocation) {
+            status.textContent = 'GPS is not supported by this browser.';
+            return;
+        }
+
+        status.textContent = 'Detecting your location...';
+
+        navigator.geolocation.getCurrentPosition(
+            function (position) {
+                latitudeInput.value = position.coords.latitude;
+                longitudeInput.value = position.coords.longitude;
+
+                status.textContent =
+                    'GPS location detected. Enter or confirm your address, then save.';
+
+                saveBtn.classList.remove('d-none');
+            },
+            function () {
+                status.textContent =
+                    'Unable to detect location. Please allow location access and try again.';
+            },
+            {
+                enableHighAccuracy: true,
+                timeout: 15000,
+                maximumAge: 0
+            }
+        );
+    });
+});
+</script>
+{% endblock %}

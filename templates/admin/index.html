@@ -1,0 +1,378 @@
+
+{% extends "admin/base_site.html" %}
+{% load i18n log %}
+
+{% block title %}Admin Dashboard | TaskMates{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+    :root {
+        --admin-navy: #172B4D;
+        --admin-blue: #2878D0;
+        --admin-bg: #F4F7FC;
+        --admin-muted: #718096;
+    }
+
+    body {
+        background: var(--admin-bg) !important;
+    }
+
+    #content {
+        padding: 0 !important;
+        width: 100% !important;
+    }
+
+    #content-main {
+        width: 100% !important;
+        float: none !important;
+        margin: 0 !important;
+    }
+
+    #content-related {
+        display: none !important;
+    }
+
+    .tm-admin-layout {
+        display: flex;
+        min-height: 100vh;
+        background: var(--admin-bg);
+        margin-top: -1rem;
+    }
+
+    .tm-admin-sidebar {
+        width: 250px;
+        flex-shrink: 0;
+        background: var(--admin-navy);
+        color: white;
+        padding: 28px 18px;
+    }
+
+    .tm-admin-brand {
+        font-size: 23px;
+        font-weight: 800;
+        margin-bottom: 35px;
+        padding-left: 12px;
+    }
+
+    .tm-admin-brand span {
+        color: #65B5FF;
+    }
+
+    .tm-admin-label {
+        color: #91A5C3;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1.2px;
+        padding: 0 12px;
+        margin-bottom: 12px;
+        text-transform: uppercase;
+    }
+
+    .tm-admin-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+    }
+
+    .tm-admin-nav a {
+        display: block;
+        color: #D5DEED;
+        text-decoration: none;
+        padding: 12px 14px;
+        border-radius: 9px;
+        font-size: 13px;
+        transition: .2s;
+    }
+
+    .tm-admin-nav a:hover {
+        background: #29466F;
+        color: white;
+    }
+
+    .tm-admin-nav .tm-admin-nav-title {
+        color: white;
+        font-weight: 700;
+        background: #29466F;
+        margin-top: 5px;
+    }
+
+    .tm-admin-nav .tm-admin-sub {
+        padding: 8px 14px 8px 27px;
+        font-size: 12px;
+        color: #B9C8DC;
+    }
+
+    .tm-admin-main {
+        flex: 1;
+        min-width: 0;
+        padding: 30px;
+    }
+
+    .tm-admin-topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+        margin-bottom: 28px;
+    }
+
+    .tm-admin-topbar h1 {
+        color: var(--admin-navy);
+        font-size: 27px;
+        font-weight: 800;
+        margin: 0 0 5px;
+    }
+
+    .tm-admin-muted {
+        color: var(--admin-muted);
+        font-size: 13px;
+    }
+
+    .tm-admin-account {
+        background: white;
+        border: 1px solid #E8EDF5;
+        border-radius: 10px;
+        padding: 11px 17px;
+        color: var(--admin-navy);
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .tm-admin-section-title {
+        color: var(--admin-navy);
+        font-size: 19px;
+        font-weight: 800;
+        margin: 25px 0 15px;
+    }
+
+    .tm-admin-management {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+        margin-top: 25px;
+    }
+
+    .tm-admin-management .module {
+        background: white;
+        border: 1px solid #E8EDF5;
+        border-radius: 13px;
+        overflow: hidden;
+        box-shadow: 0 4px 16px rgba(25,45,75,.045);
+        margin: 0 !important;
+    }
+
+    .tm-admin-management .module caption {
+        display: block;
+        background: var(--admin-navy);
+        padding: 15px 18px;
+        text-align: left;
+    }
+
+    .tm-admin-management .module caption a {
+        color: white !important;
+        font-size: 15px;
+        font-weight: 800;
+        text-decoration: none;
+    }
+
+    .tm-admin-management .module table {
+        width: 100%;
+    }
+
+    .tm-admin-management .module th,
+    .tm-admin-management .module td {
+        padding: 12px 14px !important;
+        border-bottom: 1px solid #EDF1F7;
+        font-size: 12px;
+    }
+
+    .tm-admin-management .module th a {
+        color: var(--admin-navy);
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .tm-admin-management .module td a {
+        color: var(--admin-blue);
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .tm-admin-management .module tr:hover {
+        background: #F5F8FD;
+    }
+
+    .tm-admin-recent {
+        background: white;
+        border: 1px solid #E8EDF5;
+        border-radius: 13px;
+        padding: 22px;
+        margin-top: 25px;
+        box-shadow: 0 4px 16px rgba(25,45,75,.045);
+    }
+
+    .tm-admin-recent h2 {
+        color: var(--admin-navy);
+        font-size: 18px;
+        font-weight: 800;
+        margin: 0 0 15px;
+    }
+
+    .tm-admin-recent ul {
+        margin: 0;
+        padding-left: 20px;
+    }
+
+    .tm-admin-recent li {
+        padding: 9px 0;
+        color: var(--admin-muted);
+        font-size: 13px;
+        border-bottom: 1px solid #EDF1F7;
+    }
+
+    .tm-admin-recent a {
+        color: var(--admin-blue);
+        font-weight: 600;
+    }
+
+    @media (max-width: 950px) {
+        .tm-admin-sidebar {
+            width: 210px;
+        }
+
+        .tm-admin-main {
+            padding: 20px;
+        }
+    }
+
+    @media (max-width: 700px) {
+        .tm-admin-layout {
+            display: block;
+        }
+
+        .tm-admin-sidebar {
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .tm-admin-brand {
+            margin-bottom: 18px;
+        }
+
+        .tm-admin-main {
+            padding: 17px;
+        }
+
+        .tm-admin-management {
+            grid-template-columns: 1fr;
+        }
+    }
+    
+</style>
+{% endblock %}
+
+{% block nav-sidebar %}{% endblock %}
+{% block nav-breadcrumbs %}{% endblock %}
+
+{% block content %}
+<div class="tm-admin-layout">
+
+    <aside class="tm-admin-sidebar">
+        <div class="tm-admin-brand">Task<span>Mates</span></div>
+
+        <div class="tm-admin-label">Administration</div>
+
+        <nav class="tm-admin-nav">
+            <a href="{% url 'admin:index' %}" class="tm-admin-nav-title">
+                ▦ &nbsp; Dashboard
+            </a>
+
+            {% for app in app_list %}
+                <a href="{{ app.app_url }}" class="tm-admin-nav-title">
+                    ▸ &nbsp; {{ app.name }}
+                </a>
+
+                {% for model in app.models %}
+                    {% if model.admin_url %}
+                        <a href="{{ model.admin_url }}" class="tm-admin-sub">
+                            {{ model.name }}
+                        </a>
+                    {% endif %}
+                {% endfor %}
+            {% endfor %}
+
+            <a href="{% url 'admin:password_change' %}">
+                ⚙ &nbsp; Change Password
+            </a>
+
+            <a href="{% url 'admin:logout' %}">
+                ⇥ &nbsp; Log Out
+            </a>
+
+            <a href="/" target="_blank">
+                ↗ &nbsp; View Website
+            </a>
+        </nav>
+    </aside>
+
+    <main class="tm-admin-main">
+
+        <div class="tm-admin-topbar">
+            <div>
+                <h1>Admin Dashboard</h1>
+                <div class="tm-admin-muted">
+                    Welcome back, {{ user.username }}. Manage your TaskMates platform.
+                </div>
+            </div>
+
+            <div class="tm-admin-account">
+                Administrator
+            </div>
+        </div>
+
+                <div id="content-main">
+        </div>
+
+        <div class="tm-admin-recent">
+            <h2>Recent Activity</h2>
+
+            {% get_admin_log 10 as admin_log for_user user %}
+
+            {% if admin_log %}
+                <ul class="actionlist">
+                    {% for entry in admin_log %}
+                        <li>
+                            {% if entry.is_addition %}
+                                Added:
+                            {% elif entry.is_change %}
+                                Changed:
+                            {% elif entry.is_deletion %}
+                                Deleted:
+                            {% endif %}
+
+                            {% if entry.is_deletion or not entry.get_admin_url %}
+                                {{ entry.object_repr }}
+                            {% else %}
+                                <a href="{{ entry.get_admin_url }}">
+                                    {{ entry.object_repr }}
+                                </a>
+                            {% endif %}
+
+                            <span class="tm-admin-muted">
+                                — {{ entry.content_type.name|default:"Record" }}
+                            </span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="tm-admin-muted">No recent activity available.</p>
+            {% endif %}
+        </div>
+
+    </main>
+</div>
+{% endblock %}
+
+{% block sidebar %}{% endblock %}

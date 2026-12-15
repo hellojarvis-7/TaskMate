@@ -1,0 +1,160 @@
+
+{% extends "servicers/provider_base.html" %}
+
+{% block provider_content %}
+
+<div class="provider-topbar">
+    <div>
+        <h2>My Jobs</h2>
+        <p class="provider-muted mb-0">
+            Manage your assigned work and customer quotations.
+        </p>
+    </div>
+
+    <span class="badge bg-primary fs-6">
+        {{ assigned_jobs|length }} Jobs
+    </span>
+</div>
+
+{% for job in assigned_jobs %}
+
+<div class="provider-job">
+
+    <div class="d-flex justify-content-between flex-wrap gap-2">
+        <h6>{{ job.service.name }} #{{ job.id }}</h6>
+
+        {% if job.status == 'PENDING' %}
+            <span class="badge bg-warning text-dark">Pending</span>
+        {% elif job.status == 'QUOTED' %}
+            <span class="badge bg-info text-dark">Quotation Sent</span>
+        {% elif job.status == 'ACCEPTED' %}
+            <span class="badge bg-primary">Accepted</span>
+        {% elif job.status == 'COMPLETED' %}
+            <span class="badge bg-success">Completed</span>
+        {% elif job.status == 'REJECTED' %}
+            <span class="badge bg-danger">Quotation Rejected</span>
+        {% elif job.status == 'CANCELLED' %}
+            <span class="badge bg-dark">Cancelled</span>
+        {% endif %}
+    </div>
+
+    <div class="provider-job-info mt-2">
+        <strong>Customer:</strong> {{ job.customer.username }}<br>
+
+        <strong>Scheduled:</strong>
+        {{ job.scheduled_date|date:"M d, Y H:i" }}<br>
+
+        <strong>Distance:</strong>
+        {% if job.distance_from_customer != None %}
+            {{ job.distance_from_customer }} km
+        {% else %}
+            Location unavailable
+        {% endif %}
+    </div>
+
+    <hr>
+
+    <p class="mb-2">
+        <strong>Address:</strong><br>
+        {{ job.address }}
+    </p>
+
+    <p class="mb-2">
+        <strong>Problem Description:</strong><br>
+        {{ job.notes|default:"No description provided." }}
+    </p>
+
+    {% if job.photos.all %}
+        <strong>Customer Damage Photos:</strong>
+
+        <div class="d-flex flex-wrap gap-2 my-2">
+            {% for photo in job.photos.all %}
+                <a href="{{ photo.image.url }}" target="_blank">
+                    <img src="{{ photo.image.url }}"
+                         alt="Customer damage photo"
+                         style="width:100px;height:100px;object-fit:cover;border-radius:9px;">
+                </a>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    {% if job.quote_amount %}
+        <div class="alert alert-light border mt-3">
+            <strong>Your Quotation:</strong>
+
+            <span class="text-primary fw-bold">
+                Rs. {{ job.quote_amount }}
+            </span>
+
+            <p class="mb-0 mt-2">
+                <strong>Explanation:</strong>
+                {{ job.quote_explanation }}
+            </p>
+        </div>
+    {% endif %}
+
+    {% if job.status == 'PENDING' %}
+        <hr>
+
+        <h6 class="fw-bold">Send Customer Quotation</h6>
+
+        <form method="POST" action="{% url 'send_quote' job.id %}">
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">
+                    Quotation Amount (Rs.)
+                </label>
+
+                <input type="number"
+                       name="quote_amount"
+                       class="form-control"
+                       min="0.01"
+                       step="0.01"
+                       placeholder="Enter your price"
+                       required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">
+                    Quotation Explanation
+                </label>
+
+                <textarea name="quote_explanation"
+                          class="form-control"
+                          rows="3"
+                          placeholder="Explain the work and estimated cost..."
+                          required></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-send"></i> Send Quotation
+            </button>
+        </form>
+    {% endif %}
+
+    {% if job.status == 'ACCEPTED' %}
+        <form method="POST" action="{% url 'complete_job' job.id %}">
+            {% csrf_token %}
+
+            <button type="submit" class="btn btn-success btn-sm">
+                <i class="bi bi-check-circle"></i>
+                Mark Job Complete
+            </button>
+        </form>
+    {% endif %}
+
+</div>
+
+{% empty %}
+
+<div class="provider-empty">
+    <i class="bi bi-briefcase fs-2"></i>
+    <p class="mb-0 mt-2">
+        You don't have any assignments yet.
+    </p>
+</div>
+
+{% endfor %}
+
+{% endblock %}

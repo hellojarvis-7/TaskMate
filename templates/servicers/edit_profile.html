@@ -1,0 +1,161 @@
+
+{% extends "servicers/provider_base.html" %}
+
+{% block provider_content %}
+
+<div class="provider-topbar">
+    <div>
+        <h2>Edit Professional Profile</h2>
+        <p class="provider-muted mb-0">
+            Update your experience, skills, services and availability.
+        </p>
+    </div>
+</div>
+
+<div class="provider-panel">
+
+    <h5 class="provider-panel-title">Account Information</h5>
+
+    <div class="bg-light rounded-3 p-4 mb-4">
+        <div class="row">
+
+            <div class="col-md-6 mb-3">
+                <label class="text-muted small">Username</label>
+                <p class="fw-semibold mb-0">
+                    {{ request.user.username }}
+                </p>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label class="text-muted small">Full Name</label>
+                <p class="fw-semibold mb-0">
+                    {{ request.user.get_full_name|default:"Not provided" }}
+                </p>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label class="text-muted small">Registered Email</label>
+                <p class="fw-semibold mb-0">
+                    {{ request.user.email|default:"Not provided" }}
+                </p>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label class="text-muted small">Phone Number</label>
+                <p class="fw-semibold mb-0">
+                    {{ request.user.phone_number|default:"Not provided" }}
+                </p>
+            </div>
+
+            <div class="col-12">
+                <label class="text-muted small">Address</label>
+                <p class="fw-semibold mb-0">
+                    {{ request.user.location_address|default:"Not provided" }}
+                </p>
+            </div>
+
+        </div>
+    </div>
+
+    {% if profile.profile_photo %}
+        <div class="mb-4">
+            <label class="form-label fw-bold">Current Profile Photo</label>
+            <div>
+                <img src="{{ profile.profile_photo.url }}"
+                     alt="Profile Photo"
+                     class="rounded-circle"
+                     style="width:120px;height:120px;object-fit:cover;">
+            </div>
+        </div>
+    {% endif %}
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        {% if form.errors %}
+            <div class="alert alert-danger">
+                Please correct the errors below.
+                {{ form.errors }}
+            </div>
+        {% endif %}
+
+        <div class="mb-3">
+            <label class="form-label fw-bold">Professional Title</label>
+            {{ form.professional_title }}
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-bold">About You</label>
+            {{ form.bio }}
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-bold">Years of Experience</label>
+            {{ form.years_experience }}
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-bold">Skills and Specializations</label>
+            {{ form.skills }}
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-bold">Service Area</label>
+            {{ form.service_area }}
+        </div>
+
+        <hr class="my-4">
+
+        <h5 class="fw-bold mb-3">Working Availability</h5>
+
+        <p class="provider-muted">
+            Select the days and hours when customers can book your services.
+        </p>
+
+        <div class="mb-3">
+            <label class="form-label fw-bold">Working Days</label>
+            <div class="border rounded p-3">
+                {{ form.working_days }}
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label fw-bold">Start Time</label>
+                {{ form.working_start_time }}
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label class="form-label fw-bold">End Time</label>
+                {{ form.working_end_time }}
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-bold">Profile Photo</label>
+            {{ form.profile_photo }}
+        </div>
+
+        <div class="mb-4">
+            <label class="form-label fw-bold">Services You Provide</label>
+            <div class="border rounded p-3">
+                {{ form.offered_services }}
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-check-circle"></i> Save Profile
+            </button>
+
+            <a href="{% url 'provider_profile' %}"
+               class="btn btn-outline-secondary">
+                Cancel
+            </a>
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}
