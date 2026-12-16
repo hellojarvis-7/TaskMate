@@ -1,20 +1,34 @@
 
 {% extends "admin/base.html" %}
+{% load static %}
 
-{% block title %}{{ title }} | TaskMates Admin Portal{% endblock %}
+{% block title %}{{ title }} | KaamSathi Admin Portal{% endblock %}
 
 {% block branding %}
-<h1 id="site-name"><a href="{% url 'admin:index' %}">TaskMates Admin Portal</a></h1>
+<h1 id="site-name">
+    <a class="ks-admin-brand-link" href="{% url 'admin:index' %}">
+        <img class="ks-admin-header-logo" src="{% static 'images/kaamsathi-logo.svg' %}" alt="KaamSathi">
+        <span class="ks-admin-portal-label">Admin Portal</span>
+    </a>
+</h1>
 {% endblock %}
 
 {% block nav-global %}
 {% endblock %}
 
+{% block content_title %}
+{% if request.resolver_match.url_name != 'index' %}{{ block.super }}{% endif %}
+{% endblock %}
+
 {% block extrahead %}
 {{ block.super }}
 
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
 <style>
-    /* TaskMates Admin Theme */
+    /* KaamSathi admin branding */
 
     body {
         background: #F4F7FC !important;
@@ -22,7 +36,7 @@
 
    #header {
     background: #FFFFFF !important;
-    color: #000000 !important;
+    color: #145B50 !important;
     padding: 16px 25px !important;
 }
 
@@ -32,261 +46,294 @@
    #header #site-name a,
    #header a:link,
    #header a:visited {
-     color: #000000 !important;
+     color: #145B50 !important;
      font-weight: 900 !important;
 }
 
     #branding h1 {
+        margin: 0 !important;
         font-weight: 800 !important;
         font-size: 23px !important;
     }
 
+    .ks-admin-brand-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        text-decoration: none;
+    }
+
+    .ks-admin-header-logo {
+        display: block;
+        width: clamp(132px, 16vw, 165px);
+        max-width: 100%;
+        height: auto;
+        color-scheme: light;
+    }
+
+    .ks-admin-portal-label {
+        color: #145B50;
+        font-size: 21px;
+        font-weight: 750;
+        line-height: 1.15;
+        white-space: nowrap;
+    }
+
+    @media (max-width: 640px) {
+        .ks-admin-brand-link { gap: 8px; }
+        .ks-admin-header-logo { width: clamp(112px, 31vw, 132px); }
+        .ks-admin-portal-label { font-size: 17px; }
+    }
+
     #content {
-        padding: 25px !important;
+        padding: 12px 25px 25px !important;
     }
 
-    #content-main {
-        width: 100% !important;
-        float: none !important;
-    }
-
-    /* Analytics dashboard container */
-    #content-main > div:first-child {
-        width: 100%;
-        box-sizing: border-box;
-    }
-
-    /* Management sections */
-    #content-main .app-list {
-        display: grid !important;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 20px;
-        align-items: start;
-    }
-
-    #content-main .app-list section,
-    #content-main .app-list .module {
-        background: #ffffff;
-        border: 1px solid #E5EAF2;
-        border-radius: 12px;
-        overflow: hidden;
-        box-shadow: 0 3px 12px rgba(23,43,77,0.05);
-        margin: 0 !important;
-    }
-
-    #content-main .app-list h2 {
-        background: #172B4D !important;
-        color: #ffffff !important;
-        padding: 14px 18px !important;
-        font-size: 15px !important;
-    }
-
-    #content-main .app-list table {
-        width: 100%;
-    }
-
-    #content-main .app-list td,
-    #content-main .app-list th {
-        padding: 12px 15px !important;
-    }
-
-    /* Responsive layout */
-    @media (max-width: 900px) {
-        #content {
-            padding: 15px !important;
-        }
-
-        #content-main .app-list {
-            grid-template-columns: 1fr;
-        }
-    }
-    
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <script>
-    document.addEventListener("DOMContentLoaded", function() {
-        if (window.location.pathname === '/admin/') {
-            var contentMain = document.getElementById('content-main');
+    document.addEventListener('DOMContentLoaded', function () {
+        if (window.location.pathname !== '/admin/') return;
 
-            if (contentMain) {
-                var analyticsDiv = document.createElement('div');
+        const statusNode = document.getElementById('analyticsStatus');
+        const retryButton = document.getElementById('retryAnalytics');
+        const chartRegistry = {};
+        const chartPairs = [
+            ['statusChart', 'statusChartEmpty'],
+            ['serviceChart', 'serviceChartEmpty'],
+            ['roleChart', 'roleChartEmpty'],
+            ['ratingChart', 'ratingChartEmpty']
+        ];
+        let requestInFlight = false;
+        let requestSequence = 0;
 
-                analyticsDiv.innerHTML = `
-                    <div style="background: #fff; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.1); margin-bottom: 20px; padding: 20px;">
+        function updateStatus(message, state) {
+            statusNode.textContent = message;
+            statusNode.className = 'ks-admin-status' + (state ? ' is-' + state : '');
+            retryButton.classList.toggle('is-visible', state === 'error');
+            retryButton.disabled = requestInFlight;
+        }
 
-                        <h2 style="margin-top: 0; color: #4e73df; font-weight: bold; border-bottom: 1px solid #eaecf4; padding-bottom: 10px;">
-                            Platform Analytics & Events Dashboard
-                        </h2>
+        function resetCharts(message) {
+            chartPairs.forEach(function (pair) {
+                const canvas = document.getElementById(pair[0]);
+                const emptyState = document.getElementById(pair[1]);
+                if (chartRegistry[pair[0]]) {
+                    chartRegistry[pair[0]].destroy();
+                    delete chartRegistry[pair[0]];
+                }
+                canvas.hidden = true;
+                emptyState.textContent = message;
+                emptyState.hidden = false;
+                canvas.parentElement.style.height = '';
+                canvas.parentElement.style.width = '';
+            });
+        }
 
-                        <!-- Summary Cards -->
-                        <div style="display: flex; flex-direction: row; flex-wrap: nowrap; gap: 12px; margin-top: 20px; width: 100%;">
+        function shortenAxisLabel(value) {
+            const label = String(value);
+            return label.length > 24 ? label.slice(0, 21) + '...' : label;
+        }
 
-                            <div style="flex: 1 1 0; min-width: 0; background: #e8f0fe; padding: 18px; border-radius: 8px; text-align: center;">
-                                <h4 style="color: #4e73df;">Total Customers</h4>
-                                <h2 id="totalCustomers" style="color: #000000; font-weight: 800; font-size: 30px;">0</h2>
-                            </div>
+        function drawChart(canvasId, emptyId, labels, values, config, variableWidth) {
+            const canvas = document.getElementById(canvasId);
+            const emptyState = document.getElementById(emptyId);
+            const hasData = Array.isArray(labels) && Array.isArray(values) &&
+                labels.length > 0 && values.some(function (value) { return Number(value) > 0; });
 
-                            <div style="flex: 1 1 0; min-width: 0; background: #e6f4ea; padding: 18px; border-radius: 8px; text-align: center;">
-                                <h4 style="color: #1e8e3e;">Total Providers</h4>
-                                <h2 id="totalProviders" style="color: #000000; font-weight: 800; font-size: 30px;"">0</h2>
-                            </div>
+            if (chartRegistry[canvasId]) {
+                chartRegistry[canvasId].destroy();
+                delete chartRegistry[canvasId];
+            }
 
-                            <div style="flex: 1 1 0; min-width: 0; background: #fef7e0; padding: 18px; border-radius: 8px; text-align: center;">
-                                <h4 style="color: #b7791f;">Total Bookings</h4>
-                                <h2 id="totalBookings" style="color: #000000; font-weight: 800; font-size: 30px;">0</h2>
-                            </div>
+            if (!hasData) {
+                canvas.hidden = true;
+                emptyState.textContent = 'No data available yet.';
+                emptyState.hidden = false;
+                return false;
+            }
 
-                            <div style="flex: 1 1 0; min-width: 0; background: #e6f4ea; padding: 18px; border-radius: 8px; text-align: center;">
-                                <h4 style="color: #1e8e3e;">Completed</h4>
-                                <h2 id="completedBookings" style="color: #000000; font-weight: 800; font-size: 30px;">0</h2>
-                            </div>
+            if (typeof Chart === 'undefined') {
+                canvas.hidden = true;
+                emptyState.textContent = 'Charts could not load. Refresh the page to try again.';
+                emptyState.hidden = false;
+                return null;
+            }
 
-                            <div style="flex: 1 1 0; min-width: 0; background: #fce8e6; padding: 18px; border-radius: 8px; text-align: center;">
-                                <h4 style="color: #c5221f;">Cancelled</h4>
-                                <h2 id="cancelledBookings" style="color: #000000; font-weight: 800; font-size: 30px;">0</h2>
-                            </div>
+            canvas.hidden = false;
+            emptyState.hidden = true;
+            if (variableWidth) {
+                const chartFrame = canvas.parentElement.parentElement;
+                canvas.parentElement.style.height = '300px';
+                canvas.parentElement.style.width = Math.max(chartFrame.clientWidth, labels.length * 86) + 'px';
+            }
 
-                        </div>
-
-                        <!-- Bookings Charts -->
-                        <div style="display: flex; flex-wrap: wrap; gap: 20px; margin-top: 30px;">
-
-                            <div style="flex: 1; min-width: 280px; text-align: center;">
-                                <h4 style="color: #5a5c69; margin-bottom: 15px;">Bookings by Status</h4>
-                                <div style="position: relative; height: 250px; width: 100%;">
-                                    <canvas id="statusChart"></canvas>
-                                </div>
-                            </div>
-
-                            <div style="flex: 1; min-width: 280px; text-align: center;">
-                                <h4 style="color: #5a5c69; margin-bottom: 15px;">Bookings by Service Type</h4>
-                                <div style="position: relative; height: 250px; width: 100%;">
-                                    <canvas id="serviceChart"></canvas>
-                                </div>
-                            </div>
-
-                        </div>
-
-                        <!-- Users and Ratings Charts -->
-                        <div style="display: flex; flex-wrap: wrap; gap: 20px; margin-top: 30px;">
-
-                            <div style="flex: 1; min-width: 280px; text-align: center;">
-                                <h4 style="color: #5a5c69; margin-bottom: 15px;">Platform Users by Role</h4>
-                                <div style="position: relative; height: 250px; width: 100%;">
-                                    <canvas id="roleChart"></canvas>
-                                </div>
-                            </div>
-
-                            <div style="flex: 1; min-width: 280px; text-align: center;">
-                                <h4 style="color: #5a5c69; margin-bottom: 15px;">Average Rating by Provider</h4>
-                                <div style="position: relative; height: 250px; width: 100%;">
-                                    <canvas id="ratingChart"></canvas>
-                                </div>
-                            </div>
-
-                        </div>
-
-                    </div>
-                `;
-
-                contentMain.insertBefore(analyticsDiv, contentMain.firstChild);
-
-                fetch('/admin-analytics/')
-                    .then(response => {
-                        if (!response.ok) {
-                            throw new Error('Could not load admin analytics.');
-                        }
-                        return response.json();
-                    })
-                    .then(data => {
-
-                        // Update Summary Cards
-                        document.getElementById('totalCustomers').textContent = data.total_customers;
-                        document.getElementById('totalProviders').textContent = data.total_providers;
-                        document.getElementById('totalBookings').textContent = data.total_bookings;
-                        document.getElementById('completedBookings').textContent = data.completed_bookings;
-                        document.getElementById('cancelledBookings').textContent = data.cancelled_bookings;
-
-                        // Bookings by Status
-                        new Chart(document.getElementById('statusChart'), {
-                            type: 'doughnut',
-                            data: {
-                                labels: data.status_labels,
-                                datasets: [{
-                                    data: data.status_data,
-                                    backgroundColor: ['#f6c23e', '#1cc88a', '#4e73df', '#e74a3b', '#858796', '#36b9cc']
-                                }]
-                            },
-                            options: {
-                                responsive: true,
-                                maintainAspectRatio: false
-                            }
-                        });
-
-                        // Bookings by Service Type
-                        new Chart(document.getElementById('serviceChart'), {
-                            type: 'bar',
-                            data: {
-                                labels: data.service_labels,
-                                datasets: [{
-                                    label: 'Total Bookings',
-                                    data: data.service_data,
-                                    backgroundColor: '#4e73df'
-                                }]
-                            },
-                            options: {
-                                responsive: true,
-                                maintainAspectRatio: false
-                            }
-                        });
-
-                        // Platform Users by Role
-                        new Chart(document.getElementById('roleChart'), {
-                            type: 'pie',
-                            data: {
-                                labels: data.role_labels,
-                                datasets: [{
-                                    data: data.role_data,
-                                    backgroundColor: ['#36b9cc', '#1cc88a', '#e74a3b']
-                                }]
-                            },
-                            options: {
-                                responsive: true,
-                                maintainAspectRatio: false
-                            }
-                        });
-
-                        // Average Rating by Provider
-                        new Chart(document.getElementById('ratingChart'), {
-                            type: 'bar',
-                            data: {
-                                labels: data.provider_labels,
-                                datasets: [{
-                                    label: 'Average Rating',
-                                    data: data.provider_ratings,
-                                    backgroundColor: '#f6c23e'
-                                }]
-                            },
-                            options: {
-                                responsive: true,
-                                maintainAspectRatio: false,
-                                scales: {
-                                    y: {
-                                        beginAtZero: true,
-                                        max: 5
-                                    }
-                                }
-                            }
-                        });
-
-                    })
-                    .catch(error => {
-                        console.error('Admin analytics error:', error);
-                    });
+            try {
+                chartRegistry[canvasId] = new Chart(canvas, config);
+                return true;
+            } catch (error) {
+                canvas.hidden = true;
+                emptyState.textContent = 'This chart could not be displayed.';
+                emptyState.hidden = false;
+                return null;
             }
         }
+
+        function buildCharts(data) {
+            const commonOptions = {
+                responsive: true,
+                maintainAspectRatio: false,
+                resizeDelay: 150,
+                plugins: {
+                    legend: { labels: { color: '#52645E', usePointStyle: true, padding: 16 } },
+                    tooltip: { callbacks: { title: function (items) { return items.length ? items[0].label : ''; } } }
+                }
+            };
+            const statusDrawn = drawChart('statusChart', 'statusChartEmpty', data.status_labels, data.status_data, {
+                type: 'doughnut',
+                data: {
+                    labels: data.status_labels,
+                    datasets: [{
+                        data: data.status_data,
+                        backgroundColor: ['#145B50', '#E5A33B', '#79A99D', '#C6D8D1', '#B96B59', '#879A93'],
+                        borderColor: '#FFFFFF',
+                        borderWidth: 2
+                    }]
+                },
+                options: Object.assign({}, commonOptions, {
+                    cutout: '64%',
+                    plugins: Object.assign({}, commonOptions.plugins, { legend: { position: 'bottom', labels: commonOptions.plugins.legend.labels } })
+                })
+            }, false);
+
+            const serviceDrawn = drawChart('serviceChart', 'serviceChartEmpty', data.service_labels, data.service_data, {
+                type: 'bar',
+                data: {
+                    labels: data.service_labels,
+                    datasets: [{ label: 'Bookings', data: data.service_data, backgroundColor: '#398578', borderRadius: 5, barThickness: 'flex', maxBarThickness: 22 }]
+                },
+                options: Object.assign({}, commonOptions, {
+                    indexAxis: 'x',
+                    plugins: Object.assign({}, commonOptions.plugins, { legend: { display: false } }),
+                    scales: {
+                        x: { grid: { display: false }, ticks: { autoSkip: false, minRotation: 30, maxRotation: 60, color: '#52645E', callback: function (value) { return shortenAxisLabel(this.getLabelForValue(value)); } } },
+                        y: { beginAtZero: true, grid: { color: '#E8EFEC' }, ticks: { precision: 0, color: '#647570' } }
+                    }
+                })
+            }, true);
+
+            const roleDrawn = drawChart('roleChart', 'roleChartEmpty', data.role_labels, data.role_data, {
+                type: 'pie',
+                data: {
+                    labels: data.role_labels,
+                    datasets: [{ data: data.role_data, backgroundColor: ['#145B50', '#E5A33B', '#8CAFA4'], borderColor: '#FFFFFF', borderWidth: 2 }]
+                },
+                options: Object.assign({}, commonOptions, {
+                    plugins: Object.assign({}, commonOptions.plugins, { legend: { position: 'bottom', labels: commonOptions.plugins.legend.labels } })
+                })
+            }, false);
+
+            const ratingDrawn = drawChart('ratingChart', 'ratingChartEmpty', data.provider_labels, data.provider_ratings, {
+                type: 'bar',
+                data: {
+                    labels: data.provider_labels,
+                    datasets: [{ label: 'Average rating', data: data.provider_ratings, backgroundColor: '#E5A33B', borderRadius: 5, barThickness: 'flex', maxBarThickness: 22 }]
+                },
+                options: Object.assign({}, commonOptions, {
+                    indexAxis: 'x',
+                    plugins: Object.assign({}, commonOptions.plugins, { legend: { display: false } }),
+                    scales: {
+                        x: { grid: { display: false }, ticks: { autoSkip: false, minRotation: 30, maxRotation: 60, color: '#52645E', callback: function (value) { return shortenAxisLabel(this.getLabelForValue(value)); } } },
+                        y: { beginAtZero: true, max: 5, grid: { color: '#E8EFEC' }, ticks: { stepSize: 1, color: '#647570' } }
+                    }
+                })
+            }, true);
+
+            return [statusDrawn, serviceDrawn, roleDrawn, ratingDrawn];
+        }
+
+        function validateAnalytics(data) {
+            const kpis = ['total_customers', 'total_providers', 'total_bookings', 'completed_bookings', 'cancelled_bookings'];
+            const pairs = [
+                ['status_labels', 'status_data'],
+                ['service_labels', 'service_data'],
+                ['role_labels', 'role_data'],
+                ['provider_labels', 'provider_ratings']
+            ];
+            if (!data || typeof data !== 'object' || Array.isArray(data)) {
+                throw new Error('The analytics response is not a valid object.');
+            }
+            kpis.forEach(function (key) {
+                if (typeof data[key] !== 'number' || !Number.isFinite(data[key]) || data[key] < 0) {
+                    throw new Error('The analytics response is missing a valid ' + key + ' value.');
+                }
+            });
+            pairs.forEach(function (pair) {
+                const labels = data[pair[0]];
+                const values = data[pair[1]];
+                if (!Array.isArray(labels) || !Array.isArray(values) || labels.length !== values.length ||
+                    !labels.every(function (label) { return typeof label === 'string'; }) ||
+                    !values.every(function (value) { return typeof value === 'number' && Number.isFinite(value) && value >= 0; })) {
+                    throw new Error('The analytics response contains invalid ' + pair[0] + ' or ' + pair[1] + ' data.');
+                }
+            });
+        }
+
+        function loadAnalytics() {
+            if (requestInFlight) return;
+            requestInFlight = true;
+            const thisRequest = ++requestSequence;
+            retryButton.disabled = true;
+            retryButton.classList.remove('is-visible');
+            updateStatus('Loading analytics...', '');
+            ['totalCustomers', 'totalProviders', 'totalBookings', 'completedBookings', 'cancelledBookings'].forEach(function (id) {
+                document.getElementById(id).textContent = '...';
+            });
+            resetCharts('Loading chart data...');
+
+            fetch('/admin-analytics/', { headers: { 'Accept': 'application/json' } })
+                .then(function (response) {
+                    if (!response.ok) throw new Error('Analytics request failed.');
+                    return response.json();
+                })
+                .then(function (data) {
+                    if (thisRequest !== requestSequence) return;
+                    validateAnalytics(data);
+                    document.getElementById('totalCustomers').textContent = data.total_customers;
+                    document.getElementById('totalProviders').textContent = data.total_providers;
+                    document.getElementById('totalBookings').textContent = data.total_bookings;
+                    document.getElementById('completedBookings').textContent = data.completed_bookings;
+                    document.getElementById('cancelledBookings').textContent = data.cancelled_bookings;
+
+                    const chartResults = buildCharts(data);
+                    if (chartResults.some(function (result) { return result === null; })) {
+                        updateStatus('Summary loaded, but one or more charts could not be displayed.', 'error');
+                    } else if (chartResults.every(function (result) { return result === false; })) {
+                        updateStatus('Analytics loaded. Chart data is not available yet.', '');
+                    } else {
+                        updateStatus('Analytics loaded.', 'success');
+                    }
+                })
+                .catch(function (error) {
+                    if (thisRequest !== requestSequence) return;
+                    ['totalCustomers', 'totalProviders', 'totalBookings', 'completedBookings', 'cancelledBookings'].forEach(function (id) {
+                        document.getElementById(id).textContent = '...';
+                    });
+                    resetCharts('Chart data could not be loaded.');
+                    const detail = error && error.message ? ' ' + error.message : ' Please check your connection.';
+                    updateStatus('Analytics could not be loaded.' + detail + ' Please try again.', 'error');
+                })
+                .finally(function () {
+                    if (thisRequest !== requestSequence) return;
+                    requestInFlight = false;
+                    retryButton.disabled = false;
+                });
+        }
+
+        retryButton.addEventListener('click', loadAnalytics);
+        loadAnalytics();
     });
 </script>
 {% endblock %}

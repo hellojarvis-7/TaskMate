@@ -1,6 +1,9 @@
 
 from django.db import models
 from django.conf import settings
+from django.core.exceptions import ValidationError
+from decimal import Decimal
+import uuid
 from services.models import ServiceListing
 
 
@@ -54,6 +57,123 @@ class ServiceRequest(models.Model):
 
     def __str__(self):
         return f"Req #{self.id} - {self.service.name} by {self.customer.username}"
+
+
+class Payment(models.Model):
+    class Method(models.TextChoices):
+        ESEWA = 'ESEWA', 'eSewa'
+        KHALTI = 'KHALTI', 'Khalti'
+        CASH = 'CASH', 'Cash'
+
+    class Status(models.TextChoices):
+        PENDING = 'PENDING', 'Pending'
+        INITIATED = 'INITIATED', 'Initiated'
+        COMPLETED = 'COMPLETED', 'Completed'
+        FAILED = 'FAILED', 'Failed'
+        CANCELLED = 'CANCELLED', 'Cancelled'
+
+    service_request = models.ForeignKey(
+        ServiceRequest,
+        on_delete=models.PROTECT,
+        related_name='payments',
+    )
+    method = models.CharField(max_length=10, choices=Method.choices)
+    status = models.CharField(
+        max_length=10,
+        choices=Status.choices,
+        default=Status.PENDING,
+    )
+    amount = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        editable=False,
+    )
+    currency = models.CharField(
+        max_length=3,
+        choices=(('NPR', 'Nepalese Rupee'),),
+        default='NPR',
+        editable=False,
+    )
+    transaction_reference = models.UUIDField(
+        default=uuid.uuid4,
+        unique=True,
+        editable=False,
+    )
+    gateway_transaction_reference = models.CharField(
+        max_length=255,
+        blank=True,
+        null=True,
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    completed_at = models.DateTimeField(blank=True, null=True)
+
+    class Meta:
+        ordering = ('-created_at',)
+        indexes = [
+            models.Index(
+                fields=('service_request', 'status'),
+                name='pay_req_status_idx',
+            ),
+            models.Index(
+                fields=('status', 'created_at'),
+                name='pay_status_time_idx',
+            ),
+        ]
+        constraints = [
+            models.CheckConstraint(
+                check=models.Q(amount__gt=Decimal('0.00')),
+                name='pay_amount_positive',
+            ),
+            models.CheckConstraint(
+                check=models.Q(currency='NPR'),
+                name='pay_currency_npr',
+            ),
+            models.UniqueConstraint(
+                fields=('service_request',),
+                condition=models.Q(status='COMPLETED'),
+                name='pay_one_complete_req',
+            ),
+            models.UniqueConstraint(
+                fields=('method', 'gateway_transaction_reference'),
+                condition=(
+                    models.Q(gateway_transaction_reference__isnull=False)
+                    & ~models.Q(gateway_transaction_reference='')
+                ),
+                name='pay_gateway_ref_unique',
+            ),
+        ]
+
+    def save(self, *args, **kwargs):
+        if self._state.adding:
+            if not self.service_request_id:
+                raise ValidationError({
+                    'service_request': 'A service request is required to create a payment.'
+                })
+            try:
+                quoted_amount = ServiceRequest.objects.values_list(
+                    'quote_amount', flat=True
+                ).get(pk=self.service_request_id)
+            except ServiceRequest.DoesNotExist as exc:
+                raise ValidationError({
+                    'service_request': 'The service request does not exist.'
+                }) from exc
+            if (
+                quoted_amount is None
+                or not quoted_amount.is_finite()
+                or quoted_amount <= Decimal('0.00')
+            ):
+                raise ValidationError({
+                    'service_request': 'A positive provider quote is required to create a payment.'
+                })
+            # Snapshot the persisted quote; never accept a client-supplied amount.
+            self.amount = quoted_amount
+
+        self.full_clean()
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f'{self.get_method_display()} payment for request #{self.service_request_id}'
 
 
 class ServiceRequestPhoto(models.Model):

@@ -1,8 +1,65 @@
+import logging
+import time
+
+from django.conf import settings
+from django.contrib import messages
 from django.http import JsonResponse
 from django.contrib.admin.views.decorators import staff_member_required
 from customers.models import ServiceRequest
 from django.db.models import Count, Sum
 from django.contrib.auth import get_user_model
+from django.core.mail import EmailMessage
+from django.shortcuts import redirect, render
+
+from .forms import ContactForm
+
+logger = logging.getLogger(__name__)
+CONTACT_SUPPORT_EMAIL = 'evapujara@gmail.com'
+
+
+def contact_view(request):
+    initial = {}
+    if request.user.is_authenticated:
+        initial = {
+            'full_name': request.user.get_full_name().strip() or request.user.get_username(),
+            'email': request.user.email or '',
+        }
+    form = ContactForm(request.POST if request.method == 'POST' else None, initial=initial)
+
+    if request.method == 'POST' and form.is_valid():
+        now = time.time()
+        last_sent = request.session.get('contact_last_sent_at', 0)
+        if isinstance(last_sent, (int, float)) and now - last_sent < 30:
+            form.add_error(None, 'Please wait a little before sending another message.')
+        else:
+            cleaned = form.cleaned_data
+            body = '\n'.join((
+                'Name: ' + cleaned['full_name'],
+                'Email: ' + cleaned['email'],
+                'Subject: ' + cleaned['subject'],
+                '',
+                cleaned['message'],
+            ))
+            try:
+                email_message = EmailMessage(
+                    subject='KaamSathi contact: ' + cleaned['subject'],
+                    body=body,
+                    from_email=settings.DEFAULT_FROM_EMAIL or settings.EMAIL_HOST_USER or None,
+                    to=[CONTACT_SUPPORT_EMAIL],
+                    reply_to=[cleaned['email']],
+                )
+                sent_count = email_message.send(fail_silently=False)
+                if sent_count != 1:
+                    raise RuntimeError('Contact email backend did not send a message.')
+            except Exception:
+                logger.exception('Unable to send a KaamSathi contact message.')
+                messages.error(request, 'We could not send your message right now. Please try again later.')
+            else:
+                request.session['contact_last_sent_at'] = now
+                messages.success(request, 'Your message has been sent. Thank you for contacting KaamSathi.')
+                return redirect('contact_us')
+
+    return render(request, 'contact.html', {'contact_form': form})
 
 @staff_member_required
 def admin_analytics_api(request):

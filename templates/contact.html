@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+
+{% block title %}Contact Us | KaamSathi{% endblock %}
+
+{% block page_styles %}
+<style>
+    .ks-contact-page {
+        --ks-contact-teal: #145B50;
+        --ks-contact-deep: #10483F;
+        --ks-contact-saffron: #E5A33B;
+        --ks-contact-ink: #20312C;
+        --ks-contact-muted: #647570;
+        --ks-contact-line: #DFE9E4;
+        --ks-contact-paper: #F5F8F6;
+        color: var(--ks-contact-ink);
+        overflow: hidden;
+    }
+    .ks-contact-container { width: min(1160px, calc(100% - 48px)); margin-inline: auto; }
+    .ks-contact-hero { position: relative; overflow: hidden; padding: clamp(58px, 7.5vw, 92px) 0 76px; background: #fff; border-bottom: 1px solid var(--ks-contact-line); }
+    .ks-contact-hero::before { position: absolute; top: -185px; left: -155px; width: 340px; height: 340px; border: 1px solid #ECF1EE; border-radius: 50%; content: ''; pointer-events: none; }
+    .ks-contact-hero-grid { position: relative; display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); align-items: center; gap: clamp(28px, 4vw, 54px); }
+    .ks-contact-eyebrow, .ks-contact-kicker { margin: 0 0 14px; color: var(--ks-contact-teal); font-size: 11px; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; }
+    .ks-contact-eyebrow { display: inline-flex; align-items: center; gap: 10px; }
+    .ks-contact-eyebrow::before { width: 25px; height: 2px; background: var(--ks-contact-saffron); content: ''; }
+    .ks-contact-title { max-width: 590px; margin: 0; color: var(--ks-contact-deep); font-size: clamp(40px, 5.2vw, 64px); font-weight: 740; letter-spacing: -.055em; line-height: 1.035; }
+    .ks-contact-intro { max-width: 520px; margin: 19px 0 0; color: var(--ks-contact-muted); font-size: clamp(15px, 1.4vw, 17px); line-height: 1.8; }
+    .ks-contact-hero-art { display: block; width: min(100%, 640px); height: auto; margin-inline: auto; overflow: visible; filter: drop-shadow(0 22px 28px rgba(28, 61, 51, .08)); }
+
+    .ks-contact-main { padding: clamp(54px, 7vw, 82px) 0; background: var(--ks-contact-paper); }
+    .ks-contact-grid { display: grid; grid-template-columns: minmax(250px, .72fr) minmax(0, 1.28fr); align-items: start; gap: clamp(26px, 5vw, 62px); }
+    .ks-contact-support { padding-top: 8px; }
+    .ks-contact-support h2 { max-width: 390px; margin: 0; color: var(--ks-contact-deep); font-size: clamp(25px, 3vw, 34px); font-weight: 720; letter-spacing: -.04em; line-height: 1.15; }
+    .ks-contact-support-intro { max-width: 430px; margin: 12px 0 25px; color: var(--ks-contact-muted); font-size: 14px; line-height: 1.8; }
+    .ks-contact-support-item { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 13px; padding: 17px 0; border-top: 1px solid var(--ks-contact-line); }
+    .ks-contact-support-icon { display: grid; width: 42px; height: 42px; place-items: center; border-radius: 12px; color: var(--ks-contact-teal); background: #E7F0EB; }
+    .ks-contact-support-item:nth-of-type(3) .ks-contact-support-icon { color: #805719; background: #FFF1D9; }
+    .ks-contact-support-icon svg { width: 20px; height: 20px; }
+    .ks-contact-support-item h3 { margin: 1px 0 5px; color: var(--ks-contact-deep); font-size: 14px; font-weight: 720; }
+    .ks-contact-support-item p { margin: 0; color: var(--ks-contact-muted); font-size: 12px; line-height: 1.7; }
+    .ks-contact-form-card { min-width: 0; padding: clamp(23px, 4vw, 39px); border: 1px solid var(--ks-contact-line); border-radius: 15px; background: #fff; box-shadow: 0 13px 36px rgba(20, 62, 53, .07); }
+    .ks-contact-error-summary { margin: 0 0 18px; padding: 13px 15px; border: 1px solid #F0D1CC; border-radius: 9px; color: #873B32; background: #FFF2F0; font-size: 13px; line-height: 1.65; }
+    .ks-contact-error-summary ul { margin: 6px 0 0; padding-left: 19px; }
+    .ks-contact-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 19px; }
+    .ks-contact-field { min-width: 0; margin: 0 0 20px; }
+    .ks-contact-field.is-wide { grid-column: 1 / -1; }
+    .ks-contact-field label { display: block; margin-bottom: 8px; color: #344740; font-size: 12px; font-weight: 720; letter-spacing: .01em; }
+    .ks-contact-required { color: #9C6320; }
+    .ks-contact-field .form-control { min-height: 49px; padding: 12px 14px; border: 1px solid #D5E1DB; border-radius: 9px; color: var(--ks-contact-ink); background: #FBFCFB; font-family: inherit; font-size: 14px; box-shadow: none; transition: border-color .16s ease, box-shadow .16s ease, background-color .16s ease; }
+    .ks-contact-field textarea.form-control { min-height: 158px; resize: vertical; }
+    .ks-contact-field .form-control:focus { border-color: var(--ks-contact-teal); background: #fff; box-shadow: 0 0 0 3px rgba(20, 91, 80, .12); }
+    .ks-contact-field .form-control::placeholder { color: #97A69F; }
+    .ks-contact-field.has-error .form-control { border-color: #C45F52; background: #FFFBFA; }
+    .ks-contact-field.has-error label { color: #873B32; }
+    .ks-contact-field-error { margin: 6px 0 0; color: #873B32; font-size: 12px; line-height: 1.55; }
+    .ks-contact-field-error svg { width: 14px; height: 14px; margin: -2px 4px 0 0; vertical-align: middle; }
+    .ks-contact-form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 13px; margin-top: 3px; }
+    .ks-contact-submit { display: inline-flex; min-height: 50px; align-items: center; justify-content: center; gap: 10px; padding: 0 22px; border: 1px solid var(--ks-contact-teal); border-radius: 9px; color: #fff; background: var(--ks-contact-teal); font-family: inherit; font-size: 13px; font-weight: 750; cursor: pointer; transition: transform .18s ease, background-color .18s ease, box-shadow .18s ease; }
+    .ks-contact-submit:hover:not(:disabled) { transform: translateY(-2px); border-color: var(--ks-contact-deep); background: var(--ks-contact-deep); box-shadow: 0 7px 15px rgba(16, 72, 63, .17); }
+    .ks-contact-submit:focus-visible { outline: 3px solid rgba(229, 163, 59, .75); outline-offset: 3px; }
+    .ks-contact-submit:disabled { border-color: #9EAAA4; color: #fff; background: #9EAAA4; cursor: not-allowed; }
+    .ks-contact-faq { padding: clamp(58px, 8vw, 88px) 0; background: #fff; border-top: 1px solid var(--ks-contact-line); }
+    .ks-contact-faq-head { max-width: 600px; margin-bottom: 25px; }
+    .ks-contact-faq-head h2 { margin: 0; color: var(--ks-contact-deep); font-size: clamp(27px, 3.4vw, 38px); font-weight: 720; letter-spacing: -.04em; }
+    .ks-contact-faq-head p:last-child { margin: 10px 0 0; color: var(--ks-contact-muted); font-size: 14px; line-height: 1.7; }
+    .ks-contact-faq-list { max-width: 850px; border-top: 1px solid var(--ks-contact-line); }
+    .ks-contact-faq-list details { padding: 17px 0; border-bottom: 1px solid var(--ks-contact-line); }
+    .ks-contact-faq-list summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; color: var(--ks-contact-deep); font-size: 14px; font-weight: 680; cursor: pointer; list-style: none; }
+    .ks-contact-faq-list summary::-webkit-details-marker { display: none; }
+    .ks-contact-faq-list summary::after { width: 22px; height: 22px; flex: 0 0 auto; display: grid; place-items: center; border: 1px solid #D8E4DE; border-radius: 50%; color: var(--ks-contact-teal); font-size: 13px; content: '+'; transition: transform .18s ease; }
+    .ks-contact-faq-list details[open] summary::after { transform: rotate(45deg); }
+    .ks-contact-faq-list details p { max-width: 740px; margin: 10px 0 0; color: var(--ks-contact-muted); font-size: 13px; line-height: 1.75; animation: ks-contact-faq-reveal .2s ease both; }
+    @keyframes ks-contact-faq-reveal { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+    .ks-contact-faq-list a { color: var(--ks-contact-teal); font-weight: 700; }
+    .ks-contact-page a:focus-visible, .ks-contact-page summary:focus-visible { outline: 3px solid rgba(229, 163, 59, .8); outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) { .ks-contact-field .form-control, .ks-contact-submit, .ks-contact-faq-list summary::after { transition: none; } .ks-contact-faq-list details p { animation: none; } .ks-contact-submit:hover:not(:disabled) { transform: none; } }
+    @media (max-width: 880px) {
+        .ks-contact-hero-grid { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 22px; }
+        .ks-contact-grid { grid-template-columns: minmax(220px, .7fr) minmax(0, 1.3fr); gap: 25px; }
+    }
+    @media (max-width: 720px) {
+        .ks-contact-container { width: min(100% - 36px, 560px); }
+        .ks-contact-hero { padding: 48px 0 55px; }
+        .ks-contact-hero-grid { grid-template-columns: 1fr; gap: 25px; }
+        .ks-contact-hero-art { width: min(100%, 560px); }
+        .ks-contact-main { padding: 46px 0 60px; }
+        .ks-contact-grid { grid-template-columns: 1fr; gap: 29px; }
+        .ks-contact-support { max-width: 560px; }
+        .ks-contact-support-intro { margin-bottom: 15px; }
+    }
+    @media (max-width: 520px) {
+        .ks-contact-container { width: calc(100% - 30px); }
+        .ks-contact-fields { grid-template-columns: 1fr; }
+        .ks-contact-field.is-wide { grid-column: auto; }
+        .ks-contact-form-card { padding: 23px 18px; }
+        .ks-contact-form-actions { align-items: stretch; flex-direction: column; }
+        .ks-contact-submit { width: 100%; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<main class="ks-contact-page">
+    <section class="ks-contact-hero" aria-labelledby="ks-contact-title">
+        <div class="ks-contact-container ks-contact-hero-grid">
+            <div>
+                <p class="ks-contact-eyebrow">Contact KaamSathi</p>
+                <h1 class="ks-contact-title" id="ks-contact-title">Let’s find the right next step.</h1>
+                <p class="ks-contact-intro">Whether you’re looking for a service or offering one, send us a note about using KaamSathi. A little context helps us understand what you need.</p>
+            </div>
+            <svg class="ks-contact-hero-art" viewBox="0 0 600 470" preserveAspectRatio="xMidYMid meet" focusable="false" role="img" aria-labelledby="ks-contact-illustration-title ks-contact-illustration-desc" xmlns="http://www.w3.org/2000/svg">
+                <title id="ks-contact-illustration-title">A customer and support professional share a message</title>
+                <desc id="ks-contact-illustration-desc">A support conversation, service request, and home motif illustrate getting help with the KaamSathi platform.</desc>
+                <defs>
+                    <filter id="ks-contact-card-shadow" x="-25%" y="-30%" width="150%" height="170%"><feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#174E43" flood-opacity=".12"/></filter>
+                </defs>
+                <rect x="17" y="19" width="566" height="432" rx="34" fill="#F1F6F3"/>
+                <circle cx="488" cy="101" r="48" fill="#F8E8C9" opacity=".82"/>
+                <circle cx="105" cy="367" r="65" fill="#E0ECE6"/>
+                <path d="M55 325 128 266l73 59v89H55z" fill="#fff" stroke="#BCD0C6" stroke-width="3" stroke-linejoin="round"/>
+                <path d="m43 329 85-70 85 70" fill="none" stroke="#145B50" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+                <rect x="79" y="344" width="33" height="70" rx="6" fill="#E7F0EB" stroke="#AFC6BB" stroke-width="2"/>
+                <rect x="146" y="340" width="37" height="34" rx="6" fill="#FFF1D9" stroke="#E5A33B" stroke-width="2"/>
+                <path d="M164.5 340v34m-18.5-17h37" stroke="#E5A33B" stroke-width="2"/>
+                <path d="M51 417h170" stroke="#AFC6BB" stroke-width="4" stroke-linecap="round"/>
+
+                <path d="M93 294c0-15 12-27 27-27s27 12 27 27v19H93z" fill="#263D36"/>
+                <circle cx="120" cy="299" r="22" fill="#D99C78"/>
+                <path d="M98 294c3-17 14-27 29-27 10 0 19 6 24 17-13-4-23-7-34-5-5 7-11 12-19 15z" fill="#263D36"/>
+                <path d="M84 351c4-27 17-41 36-41 20 0 33 14 37 41l7 48H77z" fill="#145B50"/>
+                <path d="m111 340 9 10 9-10" fill="none" stroke="#F4D5B9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M94 397h27l-3 20H89zm36 0h25l7 20h-29z" fill="#E9EFEB" stroke="#AFC6BB" stroke-width="2" stroke-linejoin="round"/>
+
+                <path d="M404 304c0-18 14-32 32-32s32 14 32 32v21h-64z" fill="#35443E"/>
+                <circle cx="436" cy="307" r="25" fill="#B97959"/>
+                <path d="M411 302c1-20 13-34 31-34 13 0 22 7 27 19-14 0-23-4-32-12-5 12-14 20-26 27z" fill="#263D36"/>
+                <path d="M392 359c5-29 20-43 44-43s39 15 44 45l7 47h-109z" fill="#E5A33B"/>
+                <path d="m414 326 22 31 20-31" fill="#F7F5EC" stroke="#D59634" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M416 350h44l-7 38h-30z" fill="#145B50"/>
+                <path d="M408 405h28l-2 14h-33zm40 0h27l7 14h-32z" fill="#E9EFEB" stroke="#AFC6BB" stroke-width="2" stroke-linejoin="round"/>
+
+                <path d="M228 291c38-33 76-40 111-21" fill="none" stroke="#82AA9B" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 10"/>
+                <path d="m328 264 12 7-12 8" fill="none" stroke="#82AA9B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+                <g filter="url(#ks-contact-card-shadow)">
+                    <rect x="286" y="54" width="256" height="163" rx="19" fill="#fff"/>
+                    <rect x="306" y="74" width="44" height="44" rx="13" fill="#E7F0EB"/>
+                    <path d="M317 86h22v16h-13l-7 6z" fill="none" stroke="#145B50" stroke-width="2" stroke-linejoin="round"/>
+                    <circle cx="323" cy="94" r="1.5" fill="#E5A33B"/><circle cx="328" cy="94" r="1.5" fill="#E5A33B"/><circle cx="333" cy="94" r="1.5" fill="#E5A33B"/>
+                    <path d="M364 83h148m-148 13h101" stroke="#C6D5CE" stroke-width="5" stroke-linecap="round"/>
+                    <rect x="306" y="132" width="216" height="65" rx="12" fill="#F5F8F6"/>
+                    <circle cx="331" cy="164" r="13" fill="#F6E8CD"/>
+                    <path d="M324 166c1-6 4-9 7-9s6 3 7 9" fill="#145B50"/><circle cx="331" cy="159" r="3.4" fill="#B97959"/>
+                    <path d="M354 155h111m-111 13h82" stroke="#A7B9B0" stroke-width="4" stroke-linecap="round"/>
+                    <path d="m493 157 4 4 8-9" fill="none" stroke="#145B50" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </g>
+
+                <g filter="url(#ks-contact-card-shadow)">
+                    <rect x="324" y="233" width="209" height="55" rx="15" fill="#fff"/>
+                    <circle cx="352" cy="260" r="14" fill="#145B50"/>
+                    <path d="M345 263c1-6 4-9 7-9s6 3 7 9" fill="#E5A33B"/><circle cx="352" cy="254" r="3.5" fill="#E3AF8C"/>
+                    <path d="M380 255h95m-95 11h63" stroke="#B9C9C1" stroke-width="4" stroke-linecap="round"/>
+                    <circle cx="509" cy="260" r="9" fill="#F4E3C4"/>
+                    <path d="m505 260 3 3 5-6" fill="none" stroke="#A77322" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </g>
+                <circle cx="264" cy="228" r="7" fill="#E5A33B"/><circle cx="272" cy="247" r="3" fill="#82AA9B"/>
+            </svg>
+        </div>
+    </section>
+
+    <section class="ks-contact-main" aria-label="Contact support">
+        <div class="ks-contact-container ks-contact-grid">
+            <aside class="ks-contact-support">
+                <p class="ks-contact-kicker">How we can help</p>
+                <h2>Tell us what you need a hand with.</h2>
+                <p class="ks-contact-support-intro">Share a little context about your question. Please do not include your password or sensitive payment details.</p>
+
+                <div class="ks-contact-support-item">
+                    <span class="ks-contact-support-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 10.5 12 4l8 6.5v8a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 20v-6h6v6" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span>
+                    <div><h3>Using the platform</h3><p>Tell us whether you are a customer or service provider and what you were trying to do.</p></div>
+                </div>
+                <div class="ks-contact-support-item">
+                    <span class="ks-contact-support-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 5.5h14A1.5 1.5 0 0 1 20.5 7v10a1.5 1.5 0 0 1-1.5 1.5h-14A1.5 1.5 0 0 1 3.5 17V7A1.5 1.5 0 0 1 5 5.5Z" stroke="currentColor" stroke-width="1.7"/><path d="m4.5 7 7.5 6 7.5-6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                    <div><h3>A booking or request</h3><p>Include the service name or request reference if you have it.</p></div>
+                </div>
+                <div class="ks-contact-support-item">
+                    <span class="ks-contact-support-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="9" cy="8" r="3.5" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 20v-1.4A4.6 4.6 0 0 1 8.1 14h1.8a4.6 4.6 0 0 1 4.6 4.6V20M16 7h4m-2-2v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+                    <div><h3>Your provider profile</h3><p>For profile or portfolio questions, mention the service you offer.</p></div>
+                </div>
+            </aside>
+
+            <section class="ks-contact-form-card" aria-labelledby="ks-contact-form-title">
+                {% if contact_form.non_field_errors %}
+                    <div class="ks-contact-error-summary" role="alert">{{ contact_form.non_field_errors }}</div>
+                {% endif %}
+
+                <form id="ks-contact-form" method="post" action="{% url 'contact_us' %}">
+                    {% csrf_token %}
+                    {{ contact_form.website }}
+                    <div class="ks-contact-fields">
+                        <div class="ks-contact-field{% if contact_form.full_name.errors %} has-error{% endif %}">
+                            <label for="{{ contact_form.full_name.id_for_label }}">Full name <span class="ks-contact-required" aria-hidden="true">*</span></label>
+                            {{ contact_form.full_name }}
+                            {% for error in contact_form.full_name.errors %}<p class="ks-contact-field-error" role="alert">{{ error }}</p>{% endfor %}
+                        </div>
+                        <div class="ks-contact-field{% if contact_form.email.errors %} has-error{% endif %}">
+                            <label for="{{ contact_form.email.id_for_label }}">Email address <span class="ks-contact-required" aria-hidden="true">*</span></label>
+                            {{ contact_form.email }}
+                            {% for error in contact_form.email.errors %}<p class="ks-contact-field-error" role="alert">{{ error }}</p>{% endfor %}
+                        </div>
+                        <div class="ks-contact-field is-wide{% if contact_form.subject.errors %} has-error{% endif %}">
+                            <label for="{{ contact_form.subject.id_for_label }}">Subject <span class="ks-contact-required" aria-hidden="true">*</span></label>
+                            {{ contact_form.subject }}
+                            {% for error in contact_form.subject.errors %}<p class="ks-contact-field-error" role="alert">{{ error }}</p>{% endfor %}
+                        </div>
+                        <div class="ks-contact-field is-wide{% if contact_form.message.errors %} has-error{% endif %}">
+                            <label for="{{ contact_form.message.id_for_label }}">Message <span class="ks-contact-required" aria-hidden="true">*</span></label>
+                            {{ contact_form.message }}
+                            {% for error in contact_form.message.errors %}<p class="ks-contact-field-error" role="alert">{{ error }}</p>{% endfor %}
+                        </div>
+                    </div>
+                    <div class="ks-contact-form-actions">
+                        <button class="ks-contact-submit" type="submit">Send message <span aria-hidden="true">→</span></button>
+                    </div>
+                </form>
+            </section>
+        </div>
+    </section>
+
+    <section class="ks-contact-faq" aria-labelledby="ks-contact-faq-title">
+        <div class="ks-contact-container">
+            <div class="ks-contact-faq-head">
+                <p class="ks-contact-kicker">Helpful information</p>
+                <h2 id="ks-contact-faq-title">A few quick answers.</h2>
+                <p>These pointers may help you find the right place on the platform.</p>
+            </div>
+            <div class="ks-contact-faq-list">
+                <details>
+                    <summary>How do I find a service provider?</summary>
+                    <p>Start from the <a href="{% url 'home' %}">home page</a> to explore service categories. Customers can also browse providers and manage requests from their dashboard.</p>
+                </details>
+                <details>
+                    <summary>How can I join as a service provider?</summary>
+                    <p>Create an account through the <a href="{% url 'register' %}">registration page</a> and choose the service provider role.</p>
+                </details>
+                <details>
+                    <summary>Can customers describe a service need before choosing a provider?</summary>
+                    <p>Customers can post an open request from the dashboard, and providers can review available requests and send quotes.</p>
+                </details>
+            </div>
+        </div>
+    </section>
+</main>
+{% endblock %}

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 220" role="img" aria-labelledby="logo-title logo-description">
+  <title id="logo-title">KaamSathi — Your Trusted Service Partner</title>
+  <desc id="logo-description">A navy home outline with an orange service tool, beside the KaamSathi name and tagline.</desc>
+  <style>
+    .navy { fill: #122b49; }
+    .navy-stroke { fill: none; stroke: #122b49; }
+    .orange { fill: #f27a21; }
+    .orange-rule { fill: none; stroke: #f27a21; }
+    .tagline { fill: #40546d; }
+    @media (prefers-color-scheme: dark) {
+      .navy { fill: #f6f8fb; }
+      .navy-stroke { stroke: #f6f8fb; }
+      .tagline { fill: #e3eaf2; }
+    }
+  </style>
+
+  <g aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">
+    <path class="navy-stroke" d="M24 94 100 30l76 64" stroke-width="13"/>
+    <path class="navy-stroke" d="M42 86v96h116V86" stroke-width="11"/>
+    <path class="navy-stroke" d="M62 112h28v27H62z" stroke-width="7"/>
+    <path class="orange" d="M111 132a20 20 0 0 1 25-19l-11 11 8 8 11-11a20 20 0 0 1-25 25l-27 27-9-9 27-27a20 20 0 0 1 1-5Z"/>
+    <path class="navy-stroke" d="M100 190h62" stroke-width="9"/>
+  </g>
+
+  <text class="navy" x="218" y="112" font-family="Inter, Arial, Helvetica, sans-serif" font-size="76" font-weight="750" letter-spacing="-2">KaamSathi</text>
+  <text class="tagline" x="223" y="158" font-family="Inter, Arial, Helvetica, sans-serif" font-size="27" font-weight="500" letter-spacing="1.2">Your Trusted Service Partner</text>
+  <path class="orange-rule" d="M223 179h102" stroke-width="6" stroke-linecap="round"/>
+</svg>

@@ -9,7 +9,7 @@ class CustomUserAdmin(UserAdmin):
     list_display = ['username', 'email', 'role', 'average_rating', 'is_approved', 'is_blocked', 'is_staff']
     list_filter = ['role', 'is_approved', 'is_blocked']
     fieldsets = UserAdmin.fieldsets + (
-        ('TaskMates Info', {'fields': ('role', 'is_approved', 'is_blocked', 'phone_number')}),
+        ('KaamSathi Info', {'fields': ('role', 'is_approved', 'is_blocked', 'phone_number')}),
     )
 
     def average_rating(self, obj):

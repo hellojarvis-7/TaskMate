@@ -1,4 +1,4 @@
-# TASKMATE
+# KaamSathi
 ## On-Demand Home Services Booking Platform
 
 # PROJECT REPORT
@@ -28,7 +28,7 @@ We are grateful to IMS for providing us with the opportunity to work on this pro
 
 We would also like to acknowledge the developers and open-source communities behind the technologies and frameworks used in this project, particularly Python, Django, PostgreSQL, HTML, CSS, JavaScript, and Docker.
 
-We began with an existing codebase and worked on understanding, modifying, improving, and extending its functionality to meet the requirements of our TaskMate project. This development process provided us with valuable practical experience.
+We began with an existing codebase and worked on understanding, modifying, improving, and extending its functionality to meet the requirements of our KaamSathi project. This development process provided us with valuable practical experience.
 
 Finally, we thank everyone who directly or indirectly supported us during the completion of this project.
 
@@ -36,7 +36,7 @@ Finally, we thank everyone who directly or indirectly supported us during the co
 
 # ABSTRACT
 
-TaskMate is an on-demand home services booking platform designed to connect customers with service providers through a web-based application. The platform provides a convenient way for customers to find services, describe their problems, upload photographs, request appointments, and receive quotations from service providers.
+KaamSathi is an on-demand home services booking platform designed to connect customers with service providers through a web-based application. The platform provides a convenient way for customers to find services, describe their problems, upload photographs, request appointments, and receive quotations from service providers.
 
 The system provides separate interfaces and dashboards for customers, service providers, and administrators. Customers can select a service, submit a booking request with a problem description and multiple images, and choose a preferred appointment date and time. Service providers can review the submitted requests and provide quotations containing a proposed price and explanation. Customers can then accept or reject the quotations.
 
@@ -44,7 +44,7 @@ The application also supports booking status management, provider profiles, work
 
 The project is developed using Python and the Django web framework, with HTML, CSS, and JavaScript for the frontend. PostgreSQL is used for database management, while Docker and Docker Compose support the application environment.
 
-The main purpose of TaskMate is to make the home service booking process more organized, convenient, and transparent for both customers and service providers.
+The main purpose of KaamSathi is to make the home service booking process more organized, convenient, and transparent for both customers and service providers.
 
 ---
 
@@ -75,13 +75,13 @@ Finding reliable professionals for household services can be difficult and time-
 
 Traditional methods of finding service providers often involve asking for recommendations, making phone calls, and manually comparing prices and availability. These methods can make the process inconvenient and less organized.
 
-TaskMate aims to simplify this process by providing an online platform where customers can find service providers, submit service requests, receive quotations, and manage their bookings.
+KaamSathi aims to simplify this process by providing an online platform where customers can find service providers, submit service requests, receive quotations, and manage their bookings.
 
 The platform also provides service providers with an opportunity to display their profiles, showcase completed work, receive customer requests, and submit quotations.
 
 ## 1.2 Objectives
 
-The main objectives of TaskMate are:
+The main objectives of KaamSathi are:
 
 1. To develop a web-based home services booking platform.
 2. To provide separate dashboards for customers, service providers, and administrators.
@@ -98,7 +98,7 @@ The main objectives of TaskMate are:
 
 ## 1.3 Scope of the Project
 
-TaskMate focuses on connecting customers and service providers through an organized booking and quotation process.
+KaamSathi focuses on connecting customers and service providers through an organized booking and quotation process.
 
 The scope includes:
 
@@ -128,7 +128,7 @@ Web-based service platforms help customers connect with professionals who provid
 
 Online service marketplaces commonly include user registration, service listings, provider profiles, booking management, and customer feedback.
 
-TaskMate follows a similar concept while focusing on an organized request and quotation workflow.
+KaamSathi follows a similar concept while focusing on an organized request and quotation workflow.
 
 ## 2.2 Existing Service Platforms
 
@@ -136,11 +136,11 @@ Platforms such as Urban Company and TaskRabbit demonstrate how digital platforms
 
 These platforms provide useful examples of service discovery, provider information, booking management, and customer feedback.
 
-TaskMate uses these general concepts as a reference while implementing its own service booking and quotation workflow.
+KaamSathi uses these general concepts as a reference while implementing its own service booking and quotation workflow.
 
 ## 2.3 Proposed Improvements
 
-TaskMate focuses on the following improvements:
+KaamSathi focuses on the following improvements:
 
 - Customers can describe their problems before requesting a service.
 - Customers can upload multiple photographs to explain the issue.
@@ -175,7 +175,7 @@ Therefore, there is a need for a centralized web application that can:
 9. Support customer reviews and provider portfolios.
 10. Provide administrative management.
 
-TaskMate is proposed as a solution to these problems.
+KaamSathi is proposed as a solution to these problems.
 
 ---
 
@@ -183,7 +183,7 @@ TaskMate is proposed as a solution to these problems.
 
 ## 4.1 Overview of the Proposed System
 
-TaskMate is a Django-based web application that provides a centralized platform for customers and service providers.
+KaamSathi is a Django-based web application that provides a centralized platform for customers and service providers.
 
 The application uses separate Django applications to organize different parts of the system.
 
@@ -242,7 +242,7 @@ Administrators can:
 
 The proposed system follows this general workflow:
 
-1. A customer logs into TaskMate.
+1. A customer logs into KaamSathi.
 2. The customer selects a required service.
 3. The customer views available service providers.
 4. The customer describes the problem.
@@ -343,7 +343,7 @@ Git is used for version control, while GitHub provides online source code storag
 
 ## 6.1 Overview
 
-TaskMate follows a web-based client-server architecture.
+KaamSathi follows a web-based client-server architecture.
 
 Users interact with the application through a web browser. The Django backend processes requests, communicates with the database, and returns the appropriate responses.
 
@@ -396,7 +396,7 @@ The major components include:
 
 ## 6.4 Database Design
 
-The database stores the information required for the operation of TaskMate.
+The database stores the information required for the operation of KaamSathi.
 
 The main data areas include:
 
@@ -439,7 +439,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    A([Start]) --> B[Open TaskMate]
+    A([Start]) --> B[Open KaamSathi]
     B --> C{Existing Account?}
     C -->|No| D[Register Account]
     D --> E[Select User Role]
@@ -461,7 +461,7 @@ flowchart TD
 
 ## 7.1 User Authentication and Account Management
 
-TaskMate provides account registration and login functionality.
+KaamSathi provides account registration and login functionality.
 
 Users can access the application according to their assigned roles. Separate dashboards and access permissions help organize the responsibilities of customers, service providers, and administrators.
 
@@ -498,7 +498,7 @@ The system also applies date and time validation to prevent customers from selec
 
 ## 7.4 Multiple Photograph Uploads
 
-One of the important features of TaskMate is the ability to upload multiple photographs with a booking request.
+One of the important features of KaamSathi is the ability to upload multiple photographs with a booking request.
 
 Customers can upload photographs showing the problem they need assistance with.
 
@@ -520,7 +520,7 @@ Providers can:
 
 ## 7.6 Quotation Management
 
-TaskMate uses a quotation-based process instead of relying only on fixed service prices.
+KaamSathi uses a quotation-based process instead of relying only on fixed service prices.
 
 After reviewing a customer's request, a service provider can submit a quotation containing:
 
@@ -549,7 +549,7 @@ Images and descriptions of completed projects can provide additional information
 
 ## 7.9 Customer Reviews and Feedback
 
-TaskMate supports customer reviews and feedback after service completion.
+KaamSathi supports customer reviews and feedback after service completion.
 
 Customers can provide ratings and written feedback about their experience.
 
@@ -575,7 +575,7 @@ The administrator helps maintain the platform and manage user access according t
 
 ## 7.12 Chatbot and Notification Modules
 
-TaskMate includes separate Django applications for chatbot-related and notification-related functionality.
+KaamSathi includes separate Django applications for chatbot-related and notification-related functionality.
 
 These modules organize their respective features within the overall project structure.
 
@@ -587,7 +587,7 @@ Their exact available functions depend on the current implementation of the appl
 
 ## 8.1 Design Approach
 
-The user interface of TaskMate is designed to provide a clear and convenient experience for different types of users.
+The user interface of KaamSathi is designed to provide a clear and convenient experience for different types of users.
 
 The application uses separate dashboards to make important functions easier to access.
 
@@ -607,7 +607,7 @@ The main screens of the application include:
 
 | Screen | Description |
 |---|---|
-| Landing Page | Introduces TaskMate and available services |
+| Landing Page | Introduces KaamSathi and available services |
 | Registration Page | Allows users to create accounts |
 | Login Page | Provides account authentication |
 | Customer Dashboard | Displays customer information and bookings |
@@ -698,7 +698,7 @@ Screenshots should be added to this section to demonstrate the actual applicatio
 
 The following screenshots are recommended:
 
-**Figure 1:** TaskMate Landing Page
+**Figure 1:** KaamSathi Landing Page
 
 [Insert Landing Page Screenshot]
 
@@ -772,7 +772,7 @@ The following screenshots are recommended:
 
 ## 11.1 Results
 
-The TaskMate project provides a centralized platform for managing home service requests.
+The KaamSathi project provides a centralized platform for managing home service requests.
 
 The application supports different user roles and provides separate dashboards for customers, service providers, and administrators.
 
@@ -800,7 +800,7 @@ The application also includes profile management, portfolios, reviews, booking s
 
 ## 11.3 Advantages
 
-The major advantages of TaskMate include:
+The major advantages of KaamSathi include:
 
 - Convenient access to home services.
 - Organized booking management.
@@ -815,7 +815,7 @@ The major advantages of TaskMate include:
 
 ## 11.4 Limitations
 
-Although TaskMate provides important service booking functionality, some additional features could improve the system further.
+Although KaamSathi provides important service booking functionality, some additional features could improve the system further.
 
 Possible limitations and improvements include:
 
@@ -832,14 +832,14 @@ Only features that remain unimplemented in the final version should be described
 
 # 12. FUTURE WORK
 
-The TaskMate platform can be improved further through the following developments:
+The KaamSathi platform can be improved further through the following developments:
 
 | Proposed Feature | Description |
 |---|---|
 | Online Payment Integration | Allow customers to pay for services through online payment gateways |
 | Real-Time Messaging | Provide direct communication between customers and providers |
 | Advanced Notifications | Improve notifications for booking and quotation updates |
-| Mobile Application | Develop a mobile version of TaskMate |
+| Mobile Application | Develop a mobile version of KaamSathi |
 | Advanced Search and Filters | Help customers find suitable service providers more easily |
 | Analytics and Reporting | Provide more detailed reports about bookings and platform activity |
 | Automated Testing | Expand automated testing to improve application reliability |
@@ -851,7 +851,7 @@ These features can be considered for future versions depending on project requir
 
 # 13. CONCLUSION
 
-TaskMate is an on-demand home services booking platform designed to connect customers with service providers through an organized web application.
+KaamSathi is an on-demand home services booking platform designed to connect customers with service providers through an organized web application.
 
 The project provides separate dashboards for customers, service providers, and administrators. Customers can browse services, describe their problems, upload multiple photographs, and request appointments. Service providers can review customer requests and submit quotations containing proposed prices and explanations. Customers can accept or reject quotations and follow the progress of their bookings.
 
@@ -861,7 +861,7 @@ Working on this project provided practical experience in Python, Django, databas
 
 The development process also provided experience in understanding an existing codebase, identifying required changes, improving application functionality, and testing the updated system.
 
-Overall, TaskMate demonstrates how web technologies can be used to create a more organized and convenient platform for home service booking.
+Overall, KaamSathi demonstrates how web technologies can be used to create a more organized and convenient platform for home service booking.
 
 ---
 

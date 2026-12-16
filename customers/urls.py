@@ -54,6 +54,21 @@ urlpatterns = [
         views.accept_quote,
         name='accept_quote'
     ),
+    path(
+        'payment/esewa/success/',
+        views.esewa_payment_success,
+        name='esewa_payment_success'
+    ),
+    path(
+        'payment/esewa/failure/',
+        views.esewa_payment_failure,
+        name='esewa_payment_failure'
+    ),
+    path(
+        'payment/khalti/return/',
+        views.khalti_payment_return,
+        name='khalti_payment_return'
+    ),
 
     path(
         'quote/<int:request_id>/reject/',

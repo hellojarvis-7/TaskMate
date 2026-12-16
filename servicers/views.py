@@ -5,8 +5,10 @@ from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
+from django.db import transaction
+from django.utils import timezone
 
-from customers.models import ServiceRequest, Review
+from customers.models import ServiceRequest, Review, Payment
 from notifications.models import Notification
 
 from math import radians, sin, cos, sqrt, atan2
@@ -136,7 +138,7 @@ def provider_jobs_view(request):
 
     assigned_jobs = ServiceRequest.objects.filter(
         servicer=request.user
-    ).order_by('-request_date')
+    ).prefetch_related('payments').order_by('-request_date')
 
     provider_lat = request.user.latitude
     provider_lon = request.user.longitude
@@ -373,6 +375,50 @@ def complete_job(request, job_id):
         link='/customers/dashboard/'
     )
 
+    return redirect('provider_jobs')
+
+
+@login_required
+@require_POST
+def confirm_cash_payment(request, payment_id):
+    if not provider_is_authorized(request.user):
+        return redirect('home')
+
+    with transaction.atomic():
+        payment_ref = get_object_or_404(
+            Payment.objects.filter(
+                service_request__servicer=request.user,
+                service_request__status='COMPLETED',
+                method=Payment.Method.CASH,
+                status=Payment.Status.PENDING,
+            ),
+            id=payment_id,
+        )
+        service_request = get_object_or_404(
+            ServiceRequest.objects.select_for_update(),
+            id=payment_ref.service_request_id,
+            servicer=request.user,
+            status='COMPLETED',
+        )
+        payment = get_object_or_404(
+            Payment.objects.select_for_update(),
+            id=payment_id,
+            service_request=service_request,
+            method=Payment.Method.CASH,
+            status=Payment.Status.PENDING,
+        )
+        if Payment.objects.filter(
+            service_request=service_request,
+            status=Payment.Status.COMPLETED,
+        ).exists():
+            messages.warning(request, 'A payment has already been confirmed for this job.')
+            return redirect('provider_jobs')
+
+        payment.status = Payment.Status.COMPLETED
+        payment.completed_at = timezone.now()
+        payment.save(update_fields=['status', 'completed_at', 'updated_at'])
+
+    messages.success(request, 'Cash payment received and recorded.')
     return redirect('provider_jobs')
 
 

@@ -86,6 +86,25 @@ EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER')
 EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD')
 DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', EMAIL_HOST_USER)
 
+# eSewa ePay v2 sandbox configuration
+ESEWA_PRODUCT_CODE = os.environ.get('ESEWA_PRODUCT_CODE', 'EPAYTEST')
+ESEWA_SECRET_KEY = os.environ.get('ESEWA_SECRET_KEY', '')
+ESEWA_EPAY_URL = os.environ.get(
+    'ESEWA_EPAY_URL',
+    'https://rc-epay.esewa.com.np/api/epay/main/v2/form',
+)
+ESEWA_STATUS_URL = os.environ.get(
+    'ESEWA_STATUS_URL',
+    'https://rc.esewa.com.np/api/epay/transaction/status/',
+)
+
+# Khalti KPG-2 sandbox configuration
+KHALTI_SECRET_KEY = os.environ.get('KHALTI_SECRET_KEY', '')
+KHALTI_API_BASE_URL = os.environ.get(
+    'KHALTI_API_BASE_URL',
+    'https://dev.khalti.com/api/v2/',
+)
+
 LANGUAGE_CODE = 'en-us'
 TIME_ZONE = 'Asia/Kathmandu'
 USE_I18N = True

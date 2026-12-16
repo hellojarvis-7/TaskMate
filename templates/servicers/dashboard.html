@@ -5,9 +5,10 @@
 
 <div class="provider-topbar">
     <div>
+        <span class="small text-uppercase fw-bold" style="color:#168477;letter-spacing:.08em;">Your KaamSathi work hub</span>
         <h2>Provider Dashboard</h2>
         <p class="provider-muted mb-0">
-            Welcome, {{ request.user.username }}! Manage your work and grow your business.
+            Welcome, {{ request.user.username }}! Keep your jobs, customer requests and profile in one place.
         </p>
     </div>
 </div>
@@ -15,10 +16,10 @@
 <!-- Summary Cards -->
 <div class="row g-4 mb-4">
 
-    <div class="col-sm-6 col-xl-3">
-        <div class="provider-panel h-100">
+    <div class="col-6 col-xl-3">
+        <div class="provider-panel provider-stat h-100">
             <div class="d-flex align-items-center gap-3">
-                <i class="bi bi-briefcase fs-2 text-primary"></i>
+                <span class="provider-stat-icon"><i class="bi bi-briefcase fs-4"></i></span>
                 <div>
                     <h3 class="fw-bold mb-0">{{ assigned_jobs|length }}</h3>
                     <span class="provider-muted">Assigned Jobs</span>
@@ -27,10 +28,10 @@
         </div>
     </div>
 
-    <div class="col-sm-6 col-xl-3">
-        <div class="provider-panel h-100">
+    <div class="col-6 col-xl-3">
+        <div class="provider-panel provider-stat h-100">
             <div class="d-flex align-items-center gap-3">
-                <i class="bi bi-clipboard-check fs-2 text-success"></i>
+                <span class="provider-stat-icon is-saffron"><i class="bi bi-clipboard-check fs-4"></i></span>
                 <div>
                     <h3 class="fw-bold mb-0">{{ open_jobs|length }}</h3>
                     <span class="provider-muted">Open Requests</span>
@@ -39,10 +40,10 @@
         </div>
     </div>
 
-    <div class="col-sm-6 col-xl-3">
-        <div class="provider-panel h-100">
+    <div class="col-6 col-xl-3">
+        <div class="provider-panel provider-stat h-100">
             <div class="d-flex align-items-center gap-3">
-                <i class="bi bi-star fs-2 text-warning"></i>
+                <span class="provider-stat-icon is-saffron"><i class="bi bi-star fs-4"></i></span>
                 <div>
                     <h3 class="fw-bold mb-0">{{ reviews|length }}</h3>
                     <span class="provider-muted">Customer Reviews</span>
@@ -51,10 +52,10 @@
         </div>
     </div>
 
-    <div class="col-sm-6 col-xl-3">
-        <div class="provider-panel h-100">
+    <div class="col-6 col-xl-3">
+        <div class="provider-panel provider-stat h-100">
             <div class="d-flex align-items-center gap-3">
-                <i class="bi bi-award fs-2 text-info"></i>
+                <span class="provider-stat-icon"><i class="bi bi-award fs-4"></i></span>
                 <div>
                     <h3 class="fw-bold mb-0">
                         {{ profile.years_experience|default:0 }}
@@ -68,12 +69,13 @@
 </div>
 
 <!-- Welcome Panel -->
-<div class="provider-panel mb-4">
+<div class="provider-panel provider-welcome mb-4">
     <div class="row align-items-center g-3">
 
         <div class="col-md-8">
-            <h4 class="fw-bold mb-2" style="color:#172B4D;">
-                Welcome to Your Provider Portal!
+            <span class="small text-uppercase fw-bold" style="color:#9A651A;letter-spacing:.08em;">Build your business</span>
+            <h4 class="fw-bold mb-2 mt-1">
+                Welcome to Your Provider Portal
             </h4>
 
             <p class="provider-muted mb-0">
@@ -84,8 +86,8 @@
 
         <div class="col-md-4 text-md-end">
             <a href="{% url 'provider_open_requests' %}"
-               class="btn btn-primary">
-                <i class="bi bi-search"></i> Find New Jobs
+               class="btn btn-primary btn-lg px-4">
+                <i class="bi bi-search me-1"></i> Find New Jobs
             </a>
         </div>
 
@@ -103,7 +105,7 @@
 
         <div class="col-md-6 col-lg-4">
             <a href="{% url 'provider_profile' %}"
-               class="btn btn-light border w-100 text-start p-3">
+               class="btn btn-light border w-100 text-start p-3 provider-quick-link">
                 <i class="bi bi-person-circle text-primary fs-4"></i>
                 <strong class="d-block mt-2">My Profile</strong>
                 <small class="text-muted">View your professional information.</small>
@@ -112,7 +114,7 @@
 
         <div class="col-md-6 col-lg-4">
             <a href="{% url 'provider_portfolio' %}"
-               class="btn btn-light border w-100 text-start p-3">
+               class="btn btn-light border w-100 text-start p-3 provider-quick-link">
                 <i class="bi bi-images text-primary fs-4"></i>
                 <strong class="d-block mt-2">My Portfolio</strong>
                 <small class="text-muted">Showcase your completed projects.</small>
@@ -121,7 +123,7 @@
 
         <div class="col-md-6 col-lg-4">
             <a href="{% url 'provider_jobs' %}"
-               class="btn btn-light border w-100 text-start p-3">
+               class="btn btn-light border w-100 text-start p-3 provider-quick-link">
                 <i class="bi bi-briefcase text-primary fs-4"></i>
                 <strong class="d-block mt-2">My Jobs</strong>
                 <small class="text-muted">Manage assignments and quotations.</small>
@@ -130,7 +132,7 @@
 
         <div class="col-md-6 col-lg-4">
             <a href="{% url 'provider_open_requests' %}"
-               class="btn btn-light border w-100 text-start p-3">
+               class="btn btn-light border w-100 text-start p-3 provider-quick-link">
                 <i class="bi bi-clipboard-check text-primary fs-4"></i>
                 <strong class="d-block mt-2">Open Requests</strong>
                 <small class="text-muted">Find and claim available jobs.</small>
@@ -139,7 +141,7 @@
 
         <div class="col-md-6 col-lg-4">
             <a href="{% url 'provider_reviews' %}"
-               class="btn btn-light border w-100 text-start p-3">
+               class="btn btn-light border w-100 text-start p-3 provider-quick-link">
                 <i class="bi bi-star text-primary fs-4"></i>
                 <strong class="d-block mt-2">Customer Reviews</strong>
                 <small class="text-muted">Read customer feedback.</small>
@@ -148,7 +150,7 @@
 
         <div class="col-md-6 col-lg-4">
             <a href="{% url 'provider_location' %}"
-               class="btn btn-light border w-100 text-start p-3">
+               class="btn btn-light border w-100 text-start p-3 provider-quick-link">
                 <i class="bi bi-geo-alt text-primary fs-4"></i>
                 <strong class="d-block mt-2">My Location</strong>
                 <small class="text-muted">Manage your service location.</small>

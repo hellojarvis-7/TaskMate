@@ -2,272 +2,113 @@
 {% extends "admin/base_site.html" %}
 {% load i18n log %}
 
-{% block title %}Admin Dashboard | TaskMates{% endblock %}
+{% block title %}Admin Dashboard | KaamSathi{% endblock %}
 
 {% block extrastyle %}
 {{ block.super }}
 <style>
-    :root {
-        --admin-navy: #172B4D;
-        --admin-blue: #2878D0;
-        --admin-bg: #F4F7FC;
-        --admin-muted: #718096;
+/* KaamSathi dashboard-only layout */
+.ks-admin-shell {
+        --ks-teal: #145B50;
+        --ks-teal-deep: #10483F;
+        --ks-saffron: #E5A33B;
+        --ks-page: #F5F8F7;
+        --ks-border: #E2EBE7;
+        --ks-muted: #647570;
     }
 
-    body {
-        background: var(--admin-bg) !important;
-    }
-
-    #content {
+    body:has(.ks-admin-shell) { background: var(--ks-page) !important; }
+    #content:has(.ks-admin-shell) {
+        box-sizing: border-box;
+        width: 100% !important;
+        margin-right: 0 !important;
         padding: 0 !important;
-        width: 100% !important;
     }
-
-    #content-main {
+    #content-main:has(.ks-admin-shell) {
+        box-sizing: border-box;
         width: 100% !important;
+        min-width: 0;
         float: none !important;
         margin: 0 !important;
     }
+    body:has(.ks-admin-shell) #content-related,
+    body:has(.ks-admin-shell) #user-tools { display: none !important; }
 
-    #content-related {
-        display: none !important;
+    .ks-admin-shell { display: grid; grid-template-columns: 258px minmax(0, 1fr); min-height: calc(100vh - 64px); background: var(--ks-page); }
+    .ks-admin-dashboard-content { box-sizing: border-box; width: 100%; min-width: 0; }
+    .ks-admin-sidebar { min-width: 0; padding: 24px 16px; color: #fff; background: var(--ks-teal-deep); }
+    .ks-admin-label { margin: 0 10px 12px; color: #BFD4CD; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .ks-admin-nav { display: flex; flex-direction: column; gap: 5px; max-height: calc(100vh - 185px); overflow-y: auto; padding: 0 2px 4px; }
+    .ks-admin-nav a { color: #E5EFEB; text-decoration: none; }
+    .ks-admin-nav a:hover { color: #fff; background: rgba(255,255,255,.1); }
+    .ks-admin-nav a:focus-visible { outline: 3px solid var(--ks-saffron); outline-offset: 2px; }
+    .ks-admin-overview-link, .ks-admin-app-link, .ks-admin-account-link { display: block; padding: 10px 12px; border-radius: 9px; font-size: 13px; }
+    .ks-admin-overview-link { margin-bottom: 8px; color: #fff !important; font-weight: 700; }
+    .ks-admin-overview-link.is-active,
+    .ks-admin-app.is-active > .ks-admin-app-link { color: #fff !important; background: rgba(255,255,255,.14); }
+    .ks-admin-app { padding: 3px 0 7px; border-top: 1px solid rgba(255,255,255,.12); }
+    .ks-admin-app-link { color: #fff !important; font-weight: 700; }
+    .ks-admin-model-links { display: grid; gap: 2px; padding: 0 0 0 10px; }
+    .ks-admin-model-link { display: block; padding: 7px 10px; border-radius: 7px; color: #C8DBD4 !important; font-size: 12px; }
+    .ks-admin-account-links { display: grid; gap: 3px; margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.2); }
+    .ks-admin-main { min-width: 0; padding: clamp(20px, 3vw, 38px); }
+    .ks-admin-page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; margin-bottom: 25px; }
+    .ks-admin-kicker { margin: 0 0 5px; color: var(--ks-teal); font-size: 11px; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
+    .ks-admin-page-head h1 { margin: 0; color: var(--ks-teal-deep); font-size: clamp(25px, 3vw, 32px); font-weight: 750; letter-spacing: -.03em; }
+    .ks-admin-page-head p:last-child { margin: 7px 0 0; color: var(--ks-muted); font-size: 14px; }
+    .ks-admin-section { margin-bottom: 25px; }
+    .ks-admin-section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .ks-admin-section-head h2 { margin: 0; color: var(--ks-teal-deep); font-size: 18px; font-weight: 700; }
+    .ks-admin-section-head p { margin: 3px 0 0; color: var(--ks-muted); font-size: 13px; }
+    .ks-admin-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr)); gap: 13px; }
+    .ks-admin-kpi, .ks-admin-chart-card, .ks-admin-activity { min-width: 0; border: 1px solid var(--ks-border); border-radius: 13px; background: #fff; box-shadow: 0 3px 12px rgba(20,62,53,.04); }
+    .ks-admin-kpi { padding: 17px 18px; border-top: 3px solid var(--ks-teal); }
+    .ks-admin-kpi.is-saffron { border-top-color: var(--ks-saffron); }
+    .ks-admin-kpi-label { display: block; color: var(--ks-muted); font-size: 12px; font-weight: 650; line-height: 1.4; }
+    .ks-admin-kpi-value { display: block; margin-top: 8px; color: var(--ks-teal-deep); font-size: clamp(27px, 3vw, 34px); font-weight: 750; line-height: 1.1; font-variant-numeric: tabular-nums; }
+    .ks-admin-status { color: var(--ks-muted); font-size: 12px; }
+    .ks-admin-status.is-error { color: #9B4337; }
+    .ks-admin-status.is-success { color: #286447; }
+    .ks-admin-retry { display: none; margin-left: 8px; padding: 4px 9px; border: 1px solid #C9D9D2; border-radius: 7px; color: var(--ks-teal); background: #fff; font: inherit; font-weight: 650; cursor: pointer; }
+    .ks-admin-retry.is-visible { display: inline-block; }
+    .ks-admin-retry:hover { border-color: var(--ks-teal); background: #F0F7F4; }
+    .ks-admin-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .ks-admin-chart-card { padding: 17px; }
+    .ks-admin-chart-card h3 { margin: 0; color: var(--ks-teal-deep); font-size: 15px; font-weight: 700; }
+    .ks-admin-chart-card p { margin: 4px 0 0; color: var(--ks-muted); font-size: 12px; }
+    .ks-admin-chart-frame { position: relative; height: 300px; margin-top: 13px; overflow-y: auto; overflow-x: hidden; }
+    .ks-admin-chart-frame.is-wide-chart { overflow-x: auto; overflow-y: hidden; }
+    .ks-admin-chart-content { position: relative; width: 100%; height: 300px; min-height: 300px; }
+    .ks-admin-chart-content canvas { display: block; width: 100% !important; height: 100% !important; max-width: 100%; }
+    .ks-admin-chart-frame canvas[hidden] { display: none; }
+    .ks-admin-chart-empty { position: absolute; inset: 0; display: grid; place-items: center; padding: 18px; color: var(--ks-muted); text-align: center; font-size: 13px; }
+    .ks-admin-chart-empty[hidden] { display: none; }
+    .ks-admin-activity { padding: 19px; }
+    .ks-admin-activity-list { margin: 0; padding: 0; list-style: none; }
+    .ks-admin-activity-list li { display: flex; align-items: flex-start; gap: 10px; padding: 12px 0; border-top: 1px solid #EEF2F0; color: #3C4D47; font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
+    .ks-admin-activity-list li:first-child { border-top: 0; }
+    .ks-admin-activity-list a { color: var(--ks-teal); font-weight: 650; text-decoration: none; }
+    .ks-admin-activity-list a:hover { text-decoration: underline; }
+    .ks-admin-event { flex: 0 0 auto; min-width: 62px; padding: 3px 7px; border-radius: 999px; color: var(--ks-teal); background: #E9F3EF; font-size: 10px; font-weight: 700; text-align: center; }
+    .ks-admin-event.is-delete { color: #8B493D; background: #F8EEEA; }
+    .ks-admin-record-type { color: var(--ks-muted); font-size: 12px; }
+    .ks-admin-empty { margin: 0; padding: 16px 0 3px; color: var(--ks-muted); font-size: 13px; }
+
+    @media (max-width: 900px) {
+        .ks-admin-shell { grid-template-columns: 1fr; }
+        .ks-admin-sidebar { padding: 14px 18px; }
+        .ks-admin-nav { max-height: 38vh; }
+        .ks-admin-main { padding: 23px; }
     }
-
-    .tm-admin-layout {
-        display: flex;
-        min-height: 100vh;
-        background: var(--admin-bg);
-        margin-top: -1rem;
-    }
-
-    .tm-admin-sidebar {
-        width: 250px;
-        flex-shrink: 0;
-        background: var(--admin-navy);
-        color: white;
-        padding: 28px 18px;
-    }
-
-    .tm-admin-brand {
-        font-size: 23px;
-        font-weight: 800;
-        margin-bottom: 35px;
-        padding-left: 12px;
-    }
-
-    .tm-admin-brand span {
-        color: #65B5FF;
-    }
-
-    .tm-admin-label {
-        color: #91A5C3;
-        font-size: 11px;
-        font-weight: 700;
-        letter-spacing: 1.2px;
-        padding: 0 12px;
-        margin-bottom: 12px;
-        text-transform: uppercase;
-    }
-
-    .tm-admin-nav {
-        display: flex;
-        flex-direction: column;
-        gap: 7px;
-    }
-
-    .tm-admin-nav a {
-        display: block;
-        color: #D5DEED;
-        text-decoration: none;
-        padding: 12px 14px;
-        border-radius: 9px;
-        font-size: 13px;
-        transition: .2s;
-    }
-
-    .tm-admin-nav a:hover {
-        background: #29466F;
-        color: white;
-    }
-
-    .tm-admin-nav .tm-admin-nav-title {
-        color: white;
-        font-weight: 700;
-        background: #29466F;
-        margin-top: 5px;
-    }
-
-    .tm-admin-nav .tm-admin-sub {
-        padding: 8px 14px 8px 27px;
-        font-size: 12px;
-        color: #B9C8DC;
-    }
-
-    .tm-admin-main {
-        flex: 1;
-        min-width: 0;
-        padding: 30px;
-    }
-
-    .tm-admin-topbar {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 15px;
-        flex-wrap: wrap;
-        margin-bottom: 28px;
-    }
-
-    .tm-admin-topbar h1 {
-        color: var(--admin-navy);
-        font-size: 27px;
-        font-weight: 800;
-        margin: 0 0 5px;
-    }
-
-    .tm-admin-muted {
-        color: var(--admin-muted);
-        font-size: 13px;
-    }
-
-    .tm-admin-account {
-        background: white;
-        border: 1px solid #E8EDF5;
-        border-radius: 10px;
-        padding: 11px 17px;
-        color: var(--admin-navy);
-        font-size: 13px;
-        font-weight: 700;
-    }
-
-    .tm-admin-section-title {
-        color: var(--admin-navy);
-        font-size: 19px;
-        font-weight: 800;
-        margin: 25px 0 15px;
-    }
-
-    .tm-admin-management {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 18px;
-        margin-top: 25px;
-    }
-
-    .tm-admin-management .module {
-        background: white;
-        border: 1px solid #E8EDF5;
-        border-radius: 13px;
-        overflow: hidden;
-        box-shadow: 0 4px 16px rgba(25,45,75,.045);
-        margin: 0 !important;
-    }
-
-    .tm-admin-management .module caption {
-        display: block;
-        background: var(--admin-navy);
-        padding: 15px 18px;
-        text-align: left;
-    }
-
-    .tm-admin-management .module caption a {
-        color: white !important;
-        font-size: 15px;
-        font-weight: 800;
-        text-decoration: none;
-    }
-
-    .tm-admin-management .module table {
-        width: 100%;
-    }
-
-    .tm-admin-management .module th,
-    .tm-admin-management .module td {
-        padding: 12px 14px !important;
-        border-bottom: 1px solid #EDF1F7;
-        font-size: 12px;
-    }
-
-    .tm-admin-management .module th a {
-        color: var(--admin-navy);
-        font-weight: 700;
-        text-decoration: none;
-    }
-
-    .tm-admin-management .module td a {
-        color: var(--admin-blue);
-        font-weight: 600;
-        text-decoration: none;
-    }
-
-    .tm-admin-management .module tr:hover {
-        background: #F5F8FD;
-    }
-
-    .tm-admin-recent {
-        background: white;
-        border: 1px solid #E8EDF5;
-        border-radius: 13px;
-        padding: 22px;
-        margin-top: 25px;
-        box-shadow: 0 4px 16px rgba(25,45,75,.045);
-    }
-
-    .tm-admin-recent h2 {
-        color: var(--admin-navy);
-        font-size: 18px;
-        font-weight: 800;
-        margin: 0 0 15px;
-    }
-
-    .tm-admin-recent ul {
-        margin: 0;
-        padding-left: 20px;
-    }
-
-    .tm-admin-recent li {
-        padding: 9px 0;
-        color: var(--admin-muted);
-        font-size: 13px;
-        border-bottom: 1px solid #EDF1F7;
-    }
-
-    .tm-admin-recent a {
-        color: var(--admin-blue);
-        font-weight: 600;
-    }
-
-    @media (max-width: 950px) {
-        .tm-admin-sidebar {
-            width: 210px;
-        }
-
-        .tm-admin-main {
-            padding: 20px;
-        }
-    }
-
-    @media (max-width: 700px) {
-        .tm-admin-layout {
-            display: block;
-        }
-
-        .tm-admin-sidebar {
-            width: 100%;
-            box-sizing: border-box;
-        }
-
-        .tm-admin-brand {
-            margin-bottom: 18px;
-        }
-
-        .tm-admin-main {
-            padding: 17px;
-        }
-
-        .tm-admin-management {
-            grid-template-columns: 1fr;
-        }
+    @media (max-width: 640px) {
+        .ks-admin-sidebar { padding: 12px 14px; }
+        .ks-admin-main { padding: 19px 14px 25px; }
+        .ks-admin-page-head { align-items: flex-start; margin-bottom: 19px; }
+        .ks-admin-charts { grid-template-columns: 1fr; }
+        .ks-admin-chart-frame { height: 280px; }
+        .ks-admin-chart-content { height: 280px; min-height: 280px; }
+        .ks-admin-activity { padding: 15px; }
+        .ks-admin-activity-list li { gap: 7px; }
     }
     
 </style>
@@ -277,100 +118,154 @@
 {% block nav-breadcrumbs %}{% endblock %}
 
 {% block content %}
-<div class="tm-admin-layout">
-
-    <aside class="tm-admin-sidebar">
-        <div class="tm-admin-brand">Task<span>Mates</span></div>
-
-        <div class="tm-admin-label">Administration</div>
-
-        <nav class="tm-admin-nav">
-            <a href="{% url 'admin:index' %}" class="tm-admin-nav-title">
-                ▦ &nbsp; Dashboard
-            </a>
+<div class="ks-admin-shell">
+    <aside class="ks-admin-sidebar">
+        <p class="ks-admin-label">Administration</p>
+        <nav class="ks-admin-nav" aria-label="Admin navigation">
+            <a href="{% url 'admin:index' %}" class="ks-admin-overview-link{% if request.resolver_match.url_name == 'index' %} is-active{% endif %}">Dashboard overview</a>
 
             {% for app in app_list %}
-                <a href="{{ app.app_url }}" class="tm-admin-nav-title">
-                    ▸ &nbsp; {{ app.name }}
-                </a>
-
-                {% for model in app.models %}
-                    {% if model.admin_url %}
-                        <a href="{{ model.admin_url }}" class="tm-admin-sub">
-                            {{ model.name }}
-                        </a>
-                    {% endif %}
-                {% endfor %}
+                <section class="ks-admin-app{% if request.resolver_match.kwargs.app_label == app.app_label %} is-active{% endif %}">
+                    <a href="{{ app.app_url }}" class="ks-admin-app-link">{{ app.name }}</a>
+                    <div class="ks-admin-model-links">
+                        {% for model in app.models %}
+                            {% if model.admin_url %}
+                                <a href="{{ model.admin_url }}" class="ks-admin-model-link">{{ model.name }}</a>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </section>
             {% endfor %}
 
-            <a href="{% url 'admin:password_change' %}">
-                ⚙ &nbsp; Change Password
-            </a>
-
-            <a href="{% url 'admin:logout' %}">
-                ⇥ &nbsp; Log Out
-            </a>
-
-            <a href="/" target="_blank">
-                ↗ &nbsp; View Website
-            </a>
+            <div class="ks-admin-account-links" aria-label="Account and site links">
+                <a href="{% url 'admin:password_change' %}" class="ks-admin-account-link">Change password</a>
+                <a href="{% url 'admin:logout' %}" class="ks-admin-account-link">Log out</a>
+                <a href="/" target="_blank" rel="noopener" class="ks-admin-account-link">View website</a>
+            </div>
         </nav>
     </aside>
 
-    <main class="tm-admin-main">
-
-        <div class="tm-admin-topbar">
+    <main class="ks-admin-main">
+        <header class="ks-admin-page-head">
             <div>
-                <h1>Admin Dashboard</h1>
-                <div class="tm-admin-muted">
-                    Welcome back, {{ user.username }}. Manage your TaskMates platform.
+                <p class="ks-admin-kicker">Marketplace administration</p>
+                <h1>Platform overview</h1>
+                <p>Welcome, {{ user.username }}. Review marketplace activity and manage platform records.</p>
+            </div>
+        </header>
+
+        <section class="ks-admin-section" aria-labelledby="analytics-heading">
+            <div class="ks-admin-section-head">
+                <div>
+                    <h2 id="analytics-heading">Platform analytics</h2>
+                    <p>Current account, booking, service, and provider rating summaries.</p>
+                </div>
+                <div>
+                    <span id="analyticsStatus" class="ks-admin-status" role="status" aria-live="polite">Loading analytics...</span>
+                    <button type="button" id="retryAnalytics" class="ks-admin-retry">Try again</button>
                 </div>
             </div>
 
-            <div class="tm-admin-account">
-                Administrator
+            <div class="ks-admin-dashboard-content">
+                <div class="ks-admin-kpis" aria-label="Platform summary">
+                    <article class="ks-admin-kpi">
+                        <span class="ks-admin-kpi-label">Total customers</span>
+                        <strong id="totalCustomers" class="ks-admin-kpi-value">...</strong>
+                    </article>
+                    <article class="ks-admin-kpi is-saffron">
+                        <span class="ks-admin-kpi-label">Total providers</span>
+                        <strong id="totalProviders" class="ks-admin-kpi-value">...</strong>
+                    </article>
+                    <article class="ks-admin-kpi">
+                        <span class="ks-admin-kpi-label">Total bookings</span>
+                        <strong id="totalBookings" class="ks-admin-kpi-value">...</strong>
+                    </article>
+                    <article class="ks-admin-kpi">
+                        <span class="ks-admin-kpi-label">Completed bookings</span>
+                        <strong id="completedBookings" class="ks-admin-kpi-value">...</strong>
+                    </article>
+                    <article class="ks-admin-kpi is-saffron">
+                        <span class="ks-admin-kpi-label">Cancelled bookings</span>
+                        <strong id="cancelledBookings" class="ks-admin-kpi-value">...</strong>
+                    </article>
+                </div>
+
+                <div class="ks-admin-charts mt-4">
+                    <article class="ks-admin-chart-card">
+                        <h3>Bookings by status</h3>
+                        <p>How service requests are progressing.</p>
+                        <div class="ks-admin-chart-frame">
+                          <div class="ks-admin-chart-content">
+                            <canvas id="statusChart" aria-label="Bookings by status chart"></canvas>
+                          </div>
+                            <p id="statusChartEmpty" class="ks-admin-chart-empty" hidden></p>
+                        </div>
+                    </article>
+                    <article class="ks-admin-chart-card">
+                        <h3>Bookings by service</h3>
+                        <p>Request volume for each service.</p>
+                        <div class="ks-admin-chart-frame is-wide-chart">
+                          <div class="ks-admin-chart-content">
+                            <canvas id="serviceChart" aria-label="Bookings by service chart"></canvas>
+                          </div>
+                            <p id="serviceChartEmpty" class="ks-admin-chart-empty" hidden></p>
+                        </div>
+                    </article>
+                    <article class="ks-admin-chart-card">
+                        <h3>Users by role</h3>
+                        <p>Accounts grouped by platform role.</p>
+                        <div class="ks-admin-chart-frame">
+                          <div class="ks-admin-chart-content">
+                            <canvas id="roleChart" aria-label="Users by role chart"></canvas>
+                          </div>
+                            <p id="roleChartEmpty" class="ks-admin-chart-empty" hidden></p>
+                        </div>
+                    </article>
+                    <article class="ks-admin-chart-card">
+                        <h3>Provider ratings</h3>
+                        <p>Average customer rating for providers with reviews.</p>
+                        <div class="ks-admin-chart-frame is-wide-chart">
+                          <div class="ks-admin-chart-content">
+                            <canvas id="ratingChart" aria-label="Average provider ratings chart"></canvas>
+                          </div>
+                            <p id="ratingChartEmpty" class="ks-admin-chart-empty" hidden></p>
+                        </div>
+                    </article>
+                </div>
             </div>
-        </div>
+        </section>
 
-                <div id="content-main">
-        </div>
-
-        <div class="tm-admin-recent">
-            <h2>Recent Activity</h2>
+        <section class="ks-admin-section ks-admin-activity" aria-labelledby="activity-heading">
+            <div class="ks-admin-section-head">
+                <div>
+                    <h2 id="activity-heading">Recent admin activity</h2>
+                    <p>Your latest audit log actions.</p>
+                </div>
+            </div>
 
             {% get_admin_log 10 as admin_log for_user user %}
-
             {% if admin_log %}
-                <ul class="actionlist">
+                <ul class="ks-admin-activity-list">
                     {% for entry in admin_log %}
                         <li>
-                            {% if entry.is_addition %}
-                                Added:
-                            {% elif entry.is_change %}
-                                Changed:
-                            {% elif entry.is_deletion %}
-                                Deleted:
-                            {% endif %}
-
-                            {% if entry.is_deletion or not entry.get_admin_url %}
-                                {{ entry.object_repr }}
-                            {% else %}
-                                <a href="{{ entry.get_admin_url }}">
-                                    {{ entry.object_repr }}
-                                </a>
-                            {% endif %}
-
-                            <span class="tm-admin-muted">
-                                — {{ entry.content_type.name|default:"Record" }}
+                            <span class="ks-admin-event{% if entry.is_deletion %} is-delete{% endif %}">
+                                {% if entry.is_addition %}Added{% elif entry.is_change %}Changed{% elif entry.is_deletion %}Deleted{% endif %}
                             </span>
+                            <div>
+                                {% if entry.is_deletion or not entry.get_admin_url %}
+                                    <span>{{ entry.object_repr }}</span>
+                                {% else %}
+                                    <a href="{{ entry.get_admin_url }}">{{ entry.object_repr }}</a>
+                                {% endif %}
+                                <span class="ks-admin-record-type"> &middot; {{ entry.content_type.name|default:"Record" }}</span>
+                            </div>
                         </li>
                     {% endfor %}
                 </ul>
             {% else %}
-                <p class="tm-admin-muted">No recent activity available.</p>
+                <p class="ks-admin-empty">No recent admin activity is available.</p>
             {% endif %}
-        </div>
-
+        </section>
     </main>
 </div>
 {% endblock %}

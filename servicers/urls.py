@@ -16,6 +16,7 @@ urlpatterns = [
     path('job/<int:job_id>/quote/', views.send_quote, name='send_quote'),
     path('job/<int:job_id>/claim/', views.claim_open_request, name='claim_open_request'),
     path('job/<int:job_id>/complete/', views.complete_job, name='complete_job'),
+    path('payment/<int:payment_id>/confirm-cash/', views.confirm_cash_payment, name='confirm_cash_payment'),
 
     # Location action
     path('location/save/', views.save_provider_location, name='save_provider_location'),

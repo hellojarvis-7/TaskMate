@@ -5,10 +5,14 @@
 
 <style>
     :root {
-        --tm-navy: #172b4d;
-        --tm-blue: #2878d0;
-        --tm-bg: #f4f7fc;
-        --tm-muted: #718096;
+        --tm-navy: #145b50;
+        --tm-blue: #168477;
+        --tm-bg: #f5f8f7;
+        --tm-muted: #647570;
+        --tm-green-dark: #10483f;
+        --tm-saffron: #e7a83e;
+        --tm-border: #e4ece9;
+        --tm-shadow: 0 8px 24px rgba(20, 62, 53, .06);
     }
 
     body {
@@ -330,6 +334,111 @@
             padding: 15px;
         }
     }
+
+    /* KaamSathi dashboard visual system */
+    .tm-layout {
+        min-height: calc(100vh - 72px);
+        margin: 0;
+        background: var(--tm-bg);
+    }
+
+    .tm-sidebar { background: var(--tm-green-dark); padding-top: 30px; }
+    .tm-brand { letter-spacing: -.4px; }
+    .tm-brand i { color: var(--tm-saffron); }
+    .tm-nav a { border-radius: 11px; transition: background .2s ease, transform .2s ease; }
+    .tm-nav a:hover, .tm-nav a.active { background: rgba(255,255,255,.13); }
+    .tm-nav a:hover { transform: translateX(2px); }
+    .tm-main { padding: 30px clamp(20px, 3vw, 42px); max-width: 1640px; margin: 0 auto; }
+    .tm-topbar h2 { color: var(--tm-green-dark); letter-spacing: -.5px; }
+    .tm-profile-btn { border-color: var(--tm-border); color: var(--tm-navy); border-radius: 12px; transition: .2s ease; }
+    .tm-profile-btn:hover { border-color: var(--tm-blue); color: var(--tm-green-dark); background: #f0f8f5; }
+    .tm-hero {
+        min-height: 245px;
+        border-radius: 22px;
+        padding: clamp(25px, 4vw, 46px);
+        background: linear-gradient(100deg, rgba(13,65,55,.97), rgba(13,65,55,.78) 58%, rgba(13,65,55,.38)),
+            url("https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=1600&q=85") center 45% / cover;
+        box-shadow: 0 14px 32px rgba(20,62,53,.14);
+        margin-bottom: 32px;
+        overflow: hidden;
+    }
+    .tm-hero h2 { color: #fff; font-size: clamp(26px, 3vw, 36px); letter-spacing: -.7px; }
+    .tm-hero p { color: #e3f0ec; max-width: 560px; line-height: 1.65; }
+    .tm-section-title { color: var(--tm-green-dark); letter-spacing: -.3px; }
+    .tm-stat { border-color: var(--tm-border); border-radius: 17px; box-shadow: var(--tm-shadow); transition: transform .2s ease, box-shadow .2s ease; }
+    .tm-stat:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(20,62,53,.1); }
+    .tm-stat h3 { color: var(--tm-green-dark); }
+    .tm-panel { border-color: var(--tm-border); border-radius: 18px; padding: clamp(17px, 2.2vw, 25px); box-shadow: var(--tm-shadow); }
+    .tm-filter { border-color: #d8e5e0; background: #f8fbfa; color: #50635d; padding: 8px 14px; font-weight: 600; transition: .2s ease; }
+    .tm-filter.active { background: var(--tm-navy); border-color: var(--tm-navy); }
+    .tm-booking { border-color: var(--tm-border); border-radius: 15px; box-shadow: 0 3px 12px rgba(20,62,53,.035); }
+    .tm-booking h5 { color: var(--tm-green-dark); letter-spacing: -.2px; }
+    .tm-detail { color: #536660; line-height: 1.6; }
+    .tm-detail i { color: var(--tm-blue); }
+    .tm-pending { background: #fff3dc; color: #8e5d10; }
+    .tm-quoted { background: #e3f4f0; color: #17695c; }
+    .tm-accepted { background: #e8f0e8; color: #286447; }
+    .tm-completed { background: #e5f4e9; color: #237247; }
+    .tm-rejected { background: #fff0e8; color: #a94c2b; }
+    .tm-cancelled { background: #eef1f0; color: #596862; }
+    .tm-status { white-space: nowrap; }
+    .tm-service-card { border-color: var(--tm-border); border-radius: 17px; box-shadow: 0 4px 15px rgba(20,62,53,.035); transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+    .tm-service-card:hover { transform: translateY(-4px); border-color: #bbd8cf; box-shadow: 0 13px 28px rgba(20,62,53,.1); }
+    .tm-service-icon { background: #e9f4ef; color: var(--tm-navy); }
+    .tm-service-card h5 { color: var(--tm-green-dark); }
+    .tm-service-card p { line-height: 1.6; }
+    .tm-search { border-color: #d8e5e0; border-radius: 13px; background: #fff; box-shadow: 0 3px 10px rgba(20,62,53,.035); }
+    .tm-search:focus { border-color: var(--tm-blue); box-shadow: 0 0 0 .2rem rgba(22,132,119,.13); }
+    .tm-search-wrap { position: relative; }
+    .tm-search-wrap > i { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--tm-blue); pointer-events: none; }
+    .tm-search-wrap .tm-search { padding-left: 44px; }
+    .tm-footer-note { background: #edf6f2; border: 1px solid #deebe5; border-radius: 15px; color: var(--tm-green-dark); }
+    .tm-payment-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 12px 0 16px; }
+    .tm-payment-option { display: flex; min-width: 0; align-items: flex-start; gap: 9px; padding: 12px; border: 1px solid var(--tm-border); border-radius: 10px; background: #fff; cursor: pointer; }
+    .tm-payment-option input { flex: 0 0 auto; margin-top: 3px; accent-color: var(--tm-navy); }
+    .tm-payment-option span { display: grid; gap: 3px; }
+    .tm-payment-option strong { color: var(--tm-green-dark); font-size: 13px; }
+    .tm-payment-option small { color: var(--tm-muted); font-size: 11px; line-height: 1.4; }
+    .tm-payment-option:focus-within { outline: 3px solid rgba(231,168,62,.55); outline-offset: 2px; }
+    .tm-main .btn-primary, .tm-main .btn-success { background-color: var(--tm-navy); border-color: var(--tm-navy); }
+    .tm-main .btn-primary:hover, .tm-main .btn-primary:focus, .tm-main .btn-success:hover { background-color: var(--tm-green-dark); border-color: var(--tm-green-dark); }
+    .tm-main .btn-outline-success { color: var(--tm-navy); border-color: #77a99b; }
+    .tm-main .btn-outline-success:hover { background: var(--tm-navy); border-color: var(--tm-navy); color: #fff; }
+
+    @media (max-width: 991px) {
+        .tm-layout { display: block; }
+        .tm-sidebar { width: 100%; padding: 13px 18px; }
+        .tm-brand { margin-bottom: 11px; font-size: 22px; }
+        .tm-nav { display: flex; overflow-x: auto; gap: 6px; padding-bottom: 3px; scrollbar-width: thin; }
+        .tm-nav a { white-space: nowrap; margin: 0; padding: 10px 12px; font-size: 14px; }
+        .tm-main { padding: 24px; }
+    }
+
+    @media (max-width: 576px) {
+        .tm-main { padding: 17px 14px 24px; }
+        .tm-topbar { margin-bottom: 18px; }
+        .tm-topbar h2 { font-size: 23px; }
+        .tm-hero { min-height: 220px; border-radius: 17px; padding: 23px 20px; background-position: center; }
+        .tm-hero h2 { font-size: 25px; }
+        .tm-hero p { font-size: 14px; }
+        .tm-stat { padding: 15px; border-radius: 14px; }
+        .tm-stat-icon { width: 40px; height: 40px; font-size: 19px; margin-bottom: 11px; }
+        .tm-stat h3 { font-size: 25px; }
+        .tm-stat p, .tm-detail { font-size: 13px; }
+        .tm-panel { padding: 15px; border-radius: 15px; }
+        .tm-filter { padding: 7px 11px; margin-right: 3px; }
+        .tm-booking { padding: 15px; }
+        .tm-booking .d-flex.gap-2 > form { flex: 1 1 100%; }
+        .tm-booking .d-flex.gap-2 > form .btn { width: 100%; }
+        .tm-payment-options { grid-template-columns: 1fr; }
+        .tm-photo { width: 88px; height: 75px; }
+        .tm-service-card { padding: 18px; }
+        .tm-service-card p { min-height: auto; }
+        .tm-service-card .btn { min-height: 44px; }
+        .tm-search { min-height: 48px; }
+        .tm-nav a { padding: 9px 10px; font-size: 13px; }
+        .tm-nav a:focus-visible, .tm-filter:focus-visible, .tm-main .btn:focus-visible { outline: 3px solid rgba(231,168,62,.75); outline-offset: 2px; }
+    }
 </style>
 
 <div class="tm-layout">
@@ -337,7 +446,7 @@
     <!-- Sidebar -->
     <aside class="tm-sidebar">
         <div class="tm-brand">
-            <i class="bi bi-tools"></i>TaskMates
+            <i class="bi bi-tools"></i>KaamSathi
         </div>
 
         <nav class="tm-nav">
@@ -364,8 +473,9 @@
 
         <div class="tm-topbar">
             <div>
+                <span class="small text-uppercase fw-bold" style="color:#168477;letter-spacing:.08em;">Your home, taken care of</span>
                 <h2>Customer Dashboard</h2>
-                <small class="text-muted">Manage your home services in one place.</small>
+                <small class="text-muted">Manage your services and bookings in one place.</small>
             </div>
 
             <a href="{% url 'customer_profile' %}" class="tm-profile-btn">
@@ -376,13 +486,13 @@
         <!-- Welcome Banner -->
         <section class="tm-hero" id="overview">
             <div>
-                <h2>Hello, {{ request.user.first_name|default:request.user.username }}!</h2>
+                <span class="small text-uppercase fw-bold text-warning" style="letter-spacing:.08em;">Welcome to KaamSathi</span>
+                <h2 class="mt-2">Hello, {{ request.user.first_name|default:request.user.username }}!</h2>
                 <p>
-                    Welcome to TaskMates. Find trusted professionals,
-                    book home services, and manage your appointments easily.
+                    Find trusted local professionals, book home services, and keep every appointment organised.
                 </p>
-                <a href="#services" class="btn btn-light fw-bold mt-2">
-                    <i class="bi bi-search me-2"></i>Explore Services
+                <a href="#services" class="btn btn-warning fw-bold mt-2 px-4 py-2">
+                    <i class="bi bi-search me-2"></i>Find a Service
                 </a>
             </div>
         </section>
@@ -395,7 +505,7 @@
 
                 <div class="col-6 col-lg-3">
                     <div class="tm-stat">
-                        <div class="tm-stat-icon" style="background:#e5efff;color:#2878d0;">
+                        <div class="tm-stat-icon" style="background:#e8f1ed;color:#168477;">
                             <i class="bi bi-calendar-check"></i>
                         </div>
                         <h3>{{ total_bookings }}</h3>
@@ -405,7 +515,7 @@
 
                 <div class="col-6 col-lg-3">
                     <div class="tm-stat">
-                        <div class="tm-stat-icon" style="background:#fff1d6;color:#bd7b08;">
+                        <div class="tm-stat-icon" style="background:#fff3dc;color:#b47a1e;">
                             <i class="bi bi-clock-history"></i>
                         </div>
                         <h3>{{ active_bookings }}</h3>
@@ -415,7 +525,7 @@
 
                 <div class="col-6 col-lg-3">
                     <div class="tm-stat">
-                        <div class="tm-stat-icon" style="background:#dcf8e8;color:#16834a;">
+                        <div class="tm-stat-icon" style="background:#e5f4e9;color:#237247;">
                             <i class="bi bi-check-circle"></i>
                         </div>
                         <h3>{{ completed_bookings }}</h3>
@@ -425,7 +535,7 @@
 
                 <div class="col-6 col-lg-3">
                     <div class="tm-stat">
-                        <div class="tm-stat-icon" style="background:#ffe3e3;color:#bd3030;">
+                        <div class="tm-stat-icon" style="background:#fff0e8;color:#a94c2b;">
                             <i class="bi bi-x-circle"></i>
                         </div>
                         <h3>{{ cancelled_bookings }}</h3>
@@ -571,15 +681,31 @@
 
                             <p>{{ booking.quote_explanation }}</p>
 
-                            <div class="d-flex gap-2 flex-wrap">
-                                <form method="POST" action="{% url 'accept_quote' booking.id %}">
-                                    {% csrf_token %}
+                            <form method="POST" action="{% url 'accept_quote' booking.id %}">
+                                {% csrf_token %}
+                                <fieldset class="border-0 p-0 m-0" aria-describedby="payment-choice-help-{{ booking.id }}">
+                                    <legend class="fs-6 fw-bold text-dark mb-1">Choose a payment method</legend>
+                                    <p id="payment-choice-help-{{ booking.id }}" class="text-muted small mb-2">The amount is based on the provider's saved quotation.</p>
+                                    <div class="tm-payment-options">
+                                        <label class="tm-payment-option">
+                                            <input type="radio" name="payment_method" value="ESEWA" required>
+                                            <span><strong>eSewa</strong><small>Online payment (sandbox)</small></span>
+                                        </label>
+                                        <label class="tm-payment-option">
+                                            <input type="radio" name="payment_method" value="CASH" required>
+                                            <span><strong>Cash on Delivery (COD)</strong><small>Pay the provider after service completion</small></span>
+                                        </label>
+                                    </div>
+                                </fieldset>
+                                <div class="d-flex gap-2 flex-wrap">
                                     <button class="btn btn-success" type="submit">
                                         <i class="bi bi-check-circle me-1"></i>
-                                        Accept Quotation
+                                        Continue with selected method
                                     </button>
-                                </form>
+                                </div>
+                            </form>
 
+                            <div class="d-flex gap-2 flex-wrap mt-2">
                                 <form method="POST" action="{% url 'reject_quote' booking.id %}">
                                     {% csrf_token %}
                                     <button class="btn btn-outline-danger" type="submit">
@@ -591,11 +717,25 @@
                         </div>
                     {% endif %}
 
-                    {% if booking.status == 'ACCEPTED' %}
+                    {% if booking.status == 'ACCEPTED' or booking.status == 'COMPLETED' %}
                         <p class="text-primary fw-bold mt-3">
                             <i class="bi bi-check-circle me-1"></i>
                             Accepted quotation: Rs. {{ booking.quote_amount }}
                         </p>
+                        {% for payment in booking.payments.all %}
+                            {% if payment.method == 'CASH' %}
+                                <p class="text-muted small">
+                                    COD amount: Rs. {{ payment.amount }} ·
+                                    {% if payment.status == 'COMPLETED' %}
+                                        Paid — cash received by the provider.
+                                    {% elif booking.status == 'COMPLETED' %}
+                                        Unpaid — cash is due to the provider.
+                                    {% else %}
+                                        Unpaid — payable after service completion.
+                                    {% endif %}
+                                </p>
+                            {% endif %}
+                        {% endfor %}
                     {% endif %}
 
                     {% if booking.status == 'PENDING' or booking.status == 'QUOTED' or booking.status == 'ACCEPTED' %}
@@ -696,10 +836,14 @@
                 <i class="bi bi-tools fs-3 text-primary"></i>
             </div>
 
-            <input type="text"
-                   id="serviceSearch"
-                   class="form-control tm-search mb-3"
-                   placeholder="Search services... e.g. fan repair, AC problem, plumbing">
+            <div class="tm-search-wrap mb-3">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input type="text"
+                       id="serviceSearch"
+                       class="form-control tm-search"
+                       aria-label="Search services"
+                       placeholder="What do you need help with? Try plumbing or cleaning">
+            </div>
 
             <p id="noServicesFound" class="text-muted d-none">
                 No matching services found. Try another search.
@@ -757,7 +901,7 @@
 
         <div class="tm-footer-note">
             <i class="bi bi-shield-check fs-4 me-2"></i>
-            <strong>TaskMates Promise:</strong>
+            <strong>KaamSathi Promise:</strong>
             Find services, compare professionals, and manage your bookings in one place.
         </div>
 

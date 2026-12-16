@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-echo "Booting TaskMates Application..."
+echo "Booting KaamSathi Application..."
 
 # Apply database migrations
 echo "Make migrations"
