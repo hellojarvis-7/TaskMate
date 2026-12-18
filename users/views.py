@@ -30,9 +30,6 @@ def login_view(request):
             if user.is_blocked:
                 form.add_error(None, 'Your account has been blocked. Please contact the administrator.')
 
-            elif user.role == 'SERVICER' and not user.is_approved:
-                form.add_error(None, 'Your provider account is awaiting administrator approval.')
-
             elif user.is_staff or user.is_superuser:
                 login(request, user)
                 return redirect('/admin/')
@@ -59,6 +56,6 @@ def redirect_user(user):
         return redirect('/admin/')
     elif user.role == 'CUSTOMER':
         return redirect('customer_dashboard')
-    elif user.role == 'SERVICER' and user.is_approved and not user.is_blocked:
+    elif user.role == 'SERVICER' and not user.is_blocked:
         return redirect('servicer_dashboard')
     return redirect('login')

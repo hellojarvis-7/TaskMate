@@ -37,39 +37,13 @@ urlpatterns = [
         views.book_service,
         name='book_service'
     ),
-    path(
-        'service/<int:service_id>/open-request/',
-        views.open_request_form,
-        name='open_request_form'
-    ),
-
-    path(
-        'service/<int:service_id>/open-request/submit/',
-        views.create_open_request,
-        name='create_open_request'
-    ),
-
+    path('booking/<int:request_id>/pay/', views.pay_booking, name='pay_booking'),
     path(
         'quote/<int:request_id>/accept/',
         views.accept_quote,
         name='accept_quote'
     ),
-    path(
-        'payment/esewa/success/',
-        views.esewa_payment_success,
-        name='esewa_payment_success'
-    ),
-    path(
-        'payment/esewa/failure/',
-        views.esewa_payment_failure,
-        name='esewa_payment_failure'
-    ),
-    path(
-        'payment/khalti/return/',
-        views.khalti_payment_return,
-        name='khalti_payment_return'
-    ),
-
+    path('booking/<int:request_id>/bill/', views.booking_bill, name='booking_bill'),
     path(
         'quote/<int:request_id>/reject/',
         views.reject_quote,

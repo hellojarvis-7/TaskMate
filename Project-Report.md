@@ -40,7 +40,7 @@ KaamSathi is an on-demand home services booking platform designed to connect cus
 
 The system provides separate interfaces and dashboards for customers, service providers, and administrators. Customers can select a service, submit a booking request with a problem description and multiple images, and choose a preferred appointment date and time. Service providers can review the submitted requests and provide quotations containing a proposed price and explanation. Customers can then accept or reject the quotations.
 
-The application also supports booking status management, provider profiles, work portfolios, customer reviews, and email-based password recovery. The administrator can manage users and service-related information.
+The application also supports booking status management, provider profiles and verification, customer reviews, and email-based password recovery. The administrator can manage users, review provider applications, and approve individual services.
 
 The project is developed using Python and the Django web framework, with HTML, CSS, and JavaScript for the frontend. PostgreSQL is used for database management, while Docker and Docker Compose support the application environment.
 
@@ -91,7 +91,7 @@ The main objectives of KaamSathi are:
 6. To allow service providers to review customer requests and submit quotations.
 7. To allow customers to accept or reject submitted quotations.
 8. To manage booking statuses throughout the service process.
-9. To provide provider profiles and work portfolios.
+9. To provide provider profiles and a document-based verification workflow.
 10. To support customer reviews and feedback.
 11. To implement secure user authentication and email-based password recovery.
 12. To provide an organized interface for managing service requests.
@@ -112,7 +112,7 @@ The scope includes:
 - Provider quotations.
 - Quotation acceptance and rejection.
 - Booking status management.
-- Provider portfolios.
+- Provider application review and service verification.
 - Customer reviews and feedback.
 - Email-based password recovery.
 
@@ -148,7 +148,7 @@ KaamSathi focuses on the following improvements:
 - Quotations include a proposed price and explanation.
 - Customers can accept or reject quotations.
 - Booking information and statuses can be managed through the platform.
-- Providers can display completed work through their portfolios.
+- Providers can submit service qualifications for administrator review.
 
 These features aim to improve communication and transparency between customers and service providers.
 
@@ -172,7 +172,7 @@ Therefore, there is a need for a centralized web application that can:
 6. Allow providers to submit quotations.
 7. Allow customers to accept or reject quotations.
 8. Maintain booking and service information.
-9. Support customer reviews and provider portfolios.
+9. Support customer reviews and provider verification.
 10. Provide administrative management.
 
 KaamSathi is proposed as a solution to these problems.
@@ -195,7 +195,6 @@ The main Django applications are:
 | services | Service categories and service-related information |
 | customers | Customer dashboard, booking requests, and reviews |
 | servicers | Provider dashboard, profiles, quotations, and job management |
-| chatbot | Chatbot-related functionality |
 | notifications | Notification-related functionality |
 
 ## 4.2 Main Users of the System
@@ -222,7 +221,7 @@ Customers can:
 Service providers can:
 - Register and manage their accounts.
 - Maintain their profiles.
-- Display their work portfolios.
+- Submit and track provider applications.
 - View customer requests.
 - Review uploaded photographs.
 - Submit quotations with prices and explanations.
@@ -387,7 +386,6 @@ The major components include:
 - `services/` – Service categories and related information.
 - `customers/` – Customer dashboard and booking functionality.
 - `servicers/` – Service provider dashboard and management.
-- `chatbot/` – Chatbot-related functionality.
 - `notifications/` – Notification-related functionality.
 - `templates/` – HTML templates.
 - `static/` – CSS, JavaScript, and static assets.
@@ -514,7 +512,7 @@ Providers can:
 - Review customer requests.
 - View uploaded photographs.
 - Maintain their profile information.
-- Display completed work in their portfolio.
+- Submit qualifications for each service they offer.
 - Submit quotations.
 - Manage job statuses.
 
@@ -543,7 +541,7 @@ The status displayed depends on the current stage of the request and the impleme
 
 Service providers can maintain their profile information and display examples of completed work.
 
-The portfolio feature helps customers understand the type of work a provider has completed.
+The provider verification workflow allows administrators to review profile details and service-specific supporting documents before listing a provider's services.
 
 Images and descriptions of completed projects can provide additional information when customers are choosing a provider.
 
@@ -573,13 +571,13 @@ Administrative functions include user management and management of service-relat
 
 The administrator helps maintain the platform and manage user access according to the application's permissions.
 
-## 7.12 Chatbot and Notification Modules
+## 7.12 Notification Module
 
-KaamSathi includes separate Django applications for chatbot-related and notification-related functionality.
+KaamSathi includes a Django application for notification-related functionality.
 
-These modules organize their respective features within the overall project structure.
+This module organizes notification features within the overall project structure.
 
-Their exact available functions depend on the current implementation of the application.
+Its exact available functions depend on the current implementation of the application.
 
 ---
 
@@ -653,7 +651,7 @@ The following areas were included in functional testing:
 9. Quotation submission.
 10. Customer quotation acceptance and rejection.
 11. Booking status updates.
-12. Provider portfolio functionality.
+12. Provider application and service verification.
 13. Customer reviews.
 14. Forgot Password email functionality.
 
@@ -778,7 +776,7 @@ The application supports different user roles and provides separate dashboards f
 
 Customers can submit detailed service requests with photographs and appointment information. Providers can review these requests and submit quotations. Customers can then accept or reject the proposed quotations.
 
-The application also includes profile management, portfolios, reviews, booking status management, and email-based password recovery.
+The application also includes profile management, provider verification, reviews, booking status management, and email-based password recovery.
 
 ## 11.2 Objectives Achieved
 
@@ -794,7 +792,7 @@ The application also includes profile management, portfolios, reviews, booking s
 | Provider quotations | Implemented |
 | Quotation acceptance and rejection | Implemented |
 | Booking status management | Implemented |
-| Provider portfolio | Implemented |
+| Provider application verification | Implemented |
 | Customer reviews | Implemented |
 | Email password recovery | Implemented |
 
@@ -808,7 +806,7 @@ The major advantages of KaamSathi include:
 - Multiple photograph uploads for describing problems.
 - Quotation-based pricing.
 - Customer control over quotation acceptance.
-- Provider profile and portfolio information.
+- Provider profile, business details, and service qualifications.
 - Organized booking status tracking.
 - Customer feedback and reviews.
 - Centralized application management.
@@ -855,7 +853,7 @@ KaamSathi is an on-demand home services booking platform designed to connect cus
 
 The project provides separate dashboards for customers, service providers, and administrators. Customers can browse services, describe their problems, upload multiple photographs, and request appointments. Service providers can review customer requests and submit quotations containing proposed prices and explanations. Customers can accept or reject quotations and follow the progress of their bookings.
 
-Additional functionality includes provider profiles, work portfolios, customer reviews, booking management, and email-based password recovery.
+Additional functionality includes provider profiles and verification, customer reviews, booking management, and email-based password recovery.
 
 Working on this project provided practical experience in Python, Django, database management, frontend development, application testing, and containerized environments.
 

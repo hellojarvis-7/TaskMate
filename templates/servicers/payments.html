@@ -1,0 +1,16 @@
+{% extends "servicers/provider_base.html" %}
+{% block provider_content %}
+<div class="provider-topbar"><h2>Payments</h2></div>
+{% for payment in payments %}
+    <section class="provider-panel mb-3" id="payment-{{ payment.id }}">
+        <h3 class="provider-panel-title">#{{ payment.service_request_id }} · {{ payment.service_request.service.name }}</h3>
+        <p>{{ payment.service_request.customer.username }} · Rs. {{ payment.amount }} · {{ payment.get_method_display }}</p>
+        <p class="text-success">Paid · {{ payment.completed_at|date:"M j, Y H:i" }}</p>
+        {% if payment.service_request.status == 'COMPLETED' %}
+            <a class="btn btn-outline-success" href="{% url 'booking_bill' payment.service_request_id %}">View bill KS-{{ payment.id }}</a>
+        {% endif %}
+    </section>
+{% empty %}
+    <p class="provider-panel">No payments yet.</p>
+{% endfor %}
+{% endblock %}

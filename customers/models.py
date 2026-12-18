@@ -38,6 +38,7 @@ class ServiceRequest(models.Model):
     request_date = models.DateTimeField(auto_now_add=True)
     scheduled_date = models.DateTimeField()
     address = models.TextField()
+    share_booking_location = models.BooleanField(default=False)
     latitude = models.DecimalField(
         max_digits=9, decimal_places=6, null=True, blank=True
     )
@@ -55,14 +56,24 @@ class ServiceRequest(models.Model):
     )
     quote_explanation = models.TextField(blank=True)
 
+    @property
+    def current_payment(self):
+        # A legacy pending cash choice is unpaid, not proof of a cash handoff.
+        payments = list(self.payments.all())
+        for status in (Payment.Status.COMPLETED, Payment.Status.INITIATED, Payment.Status.PENDING):
+            for payment in payments:
+                if payment.status == status and not (
+                    status == Payment.Status.PENDING and payment.method == Payment.Method.CASH
+                ):
+                    return payment
+        return None
+
     def __str__(self):
         return f"Req #{self.id} - {self.service.name} by {self.customer.username}"
 
 
 class Payment(models.Model):
     class Method(models.TextChoices):
-        ESEWA = 'ESEWA', 'eSewa'
-        KHALTI = 'KHALTI', 'Khalti'
         CASH = 'CASH', 'Cash'
 
     class Status(models.TextChoices):
@@ -77,7 +88,8 @@ class Payment(models.Model):
         on_delete=models.PROTECT,
         related_name='payments',
     )
-    method = models.CharField(max_length=10, choices=Method.choices)
+    method = models.CharField(max_length=10, choices=Method.choices, default=Method.CASH)
+    bill_details = models.JSONField(default=dict, blank=True, editable=False)
     status = models.CharField(
         max_length=10,
         choices=Status.choices,

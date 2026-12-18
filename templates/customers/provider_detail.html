@@ -2,6 +2,7 @@
 {% extends "base.html" %}
 
 {% block content %}
+<div class="customer-theme">
 <div class="container py-5">
 
     <a href="{% url 'provider_list' service.id %}"
@@ -9,19 +10,22 @@
         <i class="bi bi-arrow-left"></i> Back to Providers
     </a>
 
-    <div class="card border-0 shadow-sm mb-4">
+    <h3>{{ profile.user.get_full_name|default:profile.user.username }}</h3>
+    {% if profile.service_area %}<p><i class="bi bi-geo-alt"></i> {{ profile.service_area }}</p>{% endif %}
+    {% if profile.distance_km != None %}<p class="fw-semibold">Approximately {{ profile.distance_km }} km away</p>{% endif %}
+    {% if profile.service_radius_km %}<p>Usual service radius · {{ profile.service_radius_km }} km{% if profile.outside_radius %} · Outside usual area{% endif %}</p>{% endif %}
+    {% if not markers %}<p>Provider location unavailable</p>{% endif %}
+    {% include "includes/location_picker.html" with mode="browse" %}
+    <div class="card customer-surface overflow-hidden mb-4">
         <div class="row g-0">
             <div class="col-md-4">
                 {% if profile.profile_photo %}
                     <img src="{{ profile.profile_photo.url }}"
-                         class="img-fluid rounded-start w-100"
-                         alt="{{ profile.user.username }}"
-                         style="height:100%; min-height:280px; object-fit:cover;">
+                         class="customer-provider-detail-photo"
+                         alt="Profile photo of {{ profile.user.get_full_name|default:profile.user.username }}">
                 {% else %}
-                    <div class="bg-light d-flex align-items-center justify-content-center h-100"
-                         style="min-height:280px;">
-                        <i class="bi bi-person-circle text-secondary"
-                           style="font-size:7rem;"></i>
+                    <div class="customer-provider-detail-placeholder">
+                        <i class="bi bi-person-circle" aria-hidden="true"></i>
                     </div>
                 {% endif %}
             </div>
@@ -29,31 +33,35 @@
             <div class="col-md-8">
                 <div class="card-body p-4">
                     <h2 class="fw-bold mb-1">
-                        {{ profile.professional_title|default:profile.user.username }}
+                        {{ profile.user.get_full_name|default:profile.user.username }}
                     </h2>
 
                     <p class="text-muted mb-3">
-                        {{ profile.user.username }}
+                        {{ profile.professional_title|default:"Service professional" }}
                     </p>
-                    <div class="bg-light rounded-3 p-3 mb-3">
+                    <p class="mb-3">
+                        <span class="badge customer-service-tag">{{ service.category.name }}</span>
+                        <span class="text-muted">{{ service.name }}</span>
+                    </p>
+                    <div class="customer-profile-section p-3 mb-3">
     <h6 class="fw-bold mb-3">Contact Information</h6>
 
     <p class="mb-2">
         <i class="bi bi-envelope me-2"></i>
         <strong>Email:</strong>
-        {{ profile.user.email|default:"Not provided" }}
+        {{ profile.company_email|default:profile.user.email|default:"Not provided" }}
     </p>
 
     <p class="mb-0">
         <i class="bi bi-telephone me-2"></i>
         <strong>Phone:</strong>
-        {{ profile.user.phone_number|default:"Not provided" }}
+        {{ profile.company_phone_number|default:profile.user.phone_number|default:"Not provided" }}
     </p>
 </div>
 
                     {% if profile.average_rating %}
                         <p class="mb-3">
-                            <span class="text-warning">
+                            <span class="customer-rating">
                                 <i class="bi bi-star-fill"></i>
                                 {{ profile.average_rating|floatformat:1 }}/5
                             </span>
@@ -91,8 +99,8 @@
 
                     <h5 class="fw-bold mt-4">Services Offered</h5>
                     <div class="d-flex flex-wrap gap-2">
-                        {% for offered_service in profile.offered_services.all %}
-                            <span class="badge bg-light text-dark border">
+                        {% for offered_service in profile.approved_services %}
+                            <span class="badge customer-service-tag px-3 py-2">
                                 {{ offered_service.name }}
                             </span>
                         {% empty %}
@@ -104,38 +112,25 @@
         </div>
     </div>
 
-    <div class="card border-0 shadow-sm mb-4">
-        <div class="card-body p-4">
-            <h4 class="fw-bold mb-3">Work Portfolio</h4>
-
-            <div class="row g-3">
-                {% for item in profile.portfolio_images.all %}
-                    <div class="col-6 col-md-4">
-                        <div class="border rounded p-2 h-100">
-                            <img src="{{ item.image.url }}"
-                                 alt="{{ item.caption|default:'Portfolio work' }}"
-                                 class="img-fluid rounded"
-                                 style="width:100%; height:200px; object-fit:cover;">
-
-                            {% if item.caption %}
-                                <p class="small mt-2 mb-0">
-                                    {{ item.caption }}
-                                </p>
-                            {% endif %}
-                        </div>
-                    </div>
-                {% empty %}
-                    <div class="col-12">
-                        <p class="text-muted mb-0">
-                            This provider has not uploaded portfolio photos yet.
-                        </p>
-                    </div>
-                {% endfor %}
+    {% if profile.company_name %}
+        <div class="card customer-surface mb-4">
+            <div class="card-body p-4">
+                <h4 class="fw-bold mb-3">Business information</h4>
+                {% if profile.company_logo %}
+                    <img src="{{ profile.company_logo.url }}" alt="{{ profile.company_name }} logo" class="mb-3" style="max-width:160px;max-height:100px;object-fit:contain;">
+                {% endif %}
+                <h5 class="fw-semibold">{{ profile.company_name }}</h5>
+                {% if profile.company_description %}
+                    <p class="text-muted">{{ profile.company_description|linebreaksbr }}</p>
+                {% endif %}
+                {% if profile.company_website %}
+                    <a href="{{ profile.company_website }}" target="_blank" rel="noopener">Visit business website</a>
+                {% endif %}
             </div>
         </div>
-    </div>
+    {% endif %}
 
-    <div class="card border-0 shadow-sm">
+    <div class="card customer-surface">
         <div class="card-body p-4">
             <h4 class="fw-bold mb-3">Customer Reviews</h4>
 
@@ -143,7 +138,7 @@
                 <div class="border-bottom pb-3 mb-3">
                     <div class="d-flex justify-content-between flex-wrap">
                         <strong>{{ review.service_request.customer.username }}</strong>
-                        <span class="text-warning">
+                        <span class="customer-rating">
                             {% for number in "12345" %}
                                 {% if forloop.counter <= review.rating %}
                                     <i class="bi bi-star-fill"></i>
@@ -166,11 +161,11 @@
    </div>
 
 <div class="text-center mt-4">
-    <a href="{% url 'provider_booking_form' service.id profile.user.id %}"
-       class="btn btn-primary btn-lg">
-        <i class="bi bi-calendar-check"></i> Book This Provider
+    <a href="{% url 'provider_booking_form' service.id profile.user.id %}" class="btn btn-primary btn-lg">
+        <i class="bi bi-calendar-check me-1" aria-hidden="true"></i>Book This Provider
     </a>
 </div>
 
+</div>
 </div>
 {% endblock %}

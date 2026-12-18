@@ -2,14 +2,15 @@
 {% extends "base.html" %}
 
 {% block content %}
+<div class="customer-theme">
 <div class="container py-5">
 
-    <div class="card shadow-sm border-0 mx-auto" style="max-width: 800px;">
-        <div class="card-header bg-primary text-white p-4">
+    <div class="card customer-booking-card mx-auto">
+        <div class="customer-card-header">
             <h3 class="mb-1">Book a Service</h3>
             <p class="mb-0">
                 Request {{ service.name }} from
-                {{ profile.user.username }}
+                {{ profile.user.get_full_name|default:profile.user.username }}
             </p>
         </div>
 
@@ -47,14 +48,17 @@
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label fw-bold">
+                    <label class="form-label fw-bold" for="scheduled_date" id="appointment-label">
                         Preferred Appointment Date and Time
                     </label>
                     <input type="datetime-local"
                            name="scheduled_date"
                            class="form-control"
                            id="scheduled_date"
+                           min="{% now 'Y-m-d\TH:i' %}"
                            required>
+                    <button hidden type="button" id="choose-slot" class="form-control text-start"
+                            aria-labelledby="appointment-label choose-slot" aria-haspopup="dialog">Choose date and time</button>
                 </div>
 
                 <div class="mb-3">
@@ -69,22 +73,7 @@
                               required></textarea>
                 </div>
 
-                <input type="hidden" name="latitude" id="latitude">
-                <input type="hidden" name="longitude" id="longitude">
-
-                <div class="mb-4">
-                    <button type="button"
-                            class="btn btn-outline-primary"
-                            onclick="getLocation()">
-                        <i class="bi bi-geo-alt"></i>
-                        Capture My GPS Location
-                    </button>
-                    <small id="locationStatus"
-                           class="d-block text-muted mt-2">
-                        GPS location is optional.
-                    </small>
-                </div>
-
+                {% include "includes/location_picker.html" with mode="booking" %}
                 <div class="d-flex gap-2">
                     <a href="{% url 'provider_detail' service.id profile.user.id %}"
                        class="btn btn-outline-secondary">
@@ -102,47 +91,7 @@
     </div>
 
 </div>
+</div>
 
-<script>
-function getLocation() {
-    const status = document.getElementById('locationStatus');
-
-    if (!navigator.geolocation) {
-        status.textContent = 'GPS is not supported by this browser.';
-        return;
-    }
-
-    status.textContent = 'Getting your location...';
-
-    navigator.geolocation.getCurrentPosition(
-        function(position) {
-            document.getElementById('latitude').value =
-                position.coords.latitude;
-
-            document.getElementById('longitude').value =
-                position.coords.longitude;
-
-            status.textContent = 'GPS location captured successfully.';
-        },
-        function(error) {
-            status.textContent =
-                'Unable to capture GPS location. Please enter your address manually.';
-        }
-    );
-}
-
-function setMinAppointmentDate() {
-    const now = new Date();
-
-    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
-
-    const minimumDateTime = now.toISOString().slice(0, 16);
-
-    document.querySelectorAll('input[name="scheduled_date"]').forEach(function(input) {
-        input.min = minimumDateTime;
-    });
-}
-
-setMinAppointmentDate();
-</script>
+{% include "customers/appointment_picker.html" %}
 {% endblock %}

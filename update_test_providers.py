@@ -96,7 +96,6 @@ for item in providers:
     user = User.objects.get(username=item["username"])
     user.phone_number = item["phone"]
     user.location_address = item["area"]
-    user.is_approved = True
     user.save()
 
     profile = ProviderProfile.objects.get(user=user)

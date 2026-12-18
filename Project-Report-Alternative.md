@@ -34,7 +34,7 @@ KaamSathi is a web-based on-demand home services booking platform designed to co
 
 The platform supports separate experiences for customers, service providers, and administrators. Customers can select a service and provider, describe their problem, upload multiple photographs showing the issue, and request an appointment by selecting a date and time. Service providers can review customer requests and submitted photographs, then provide a quotation containing a proposed price and an explanation of the work. Customers can accept or reject the quotation before proceeding with the service.
 
-The system also provides provider profiles, work portfolios, booking management, and customer reviews. Email-based password recovery is included to help users regain access to their accounts. The application is developed using Python and Django, with PostgreSQL used for database management and Docker Compose used to run the application environment.
+The system also provides provider profiles and verification, booking management, and customer reviews. Email-based password recovery is included to help users regain access to their accounts. The application is developed using Python and Django, with PostgreSQL used for database management and Docker Compose used to run the application environment.
 
 KaamSathi aims to make the process of finding and booking home services more organized, transparent, and convenient for both customers and service providers.
 
@@ -67,7 +67,7 @@ Customers may need to contact several providers individually, explain the same p
 
 KaamSathi was developed to address these problems through a centralized web application. It provides a platform where customers can find service providers and submit service requests, while providers can manage requests, review uploaded photographs, and send quotations.
 
-The project also focuses on improving transparency through quotation explanations, provider profiles, work portfolios, and customer reviews.
+The project also focuses on improving transparency through quotation explanations, verified provider profiles, service documents, and customer reviews.
 
 ## 1.2 Project Objectives
 
@@ -81,7 +81,7 @@ The main objectives of KaamSathi are:
 6. To allow service providers to review requests and submit quotations containing prices and explanations.
 7. To allow customers to accept or reject quotations.
 8. To provide booking and job status management.
-9. To allow providers to maintain profiles and display completed work through portfolios.
+9. To allow providers to maintain profiles and submit qualifications for review.
 10. To provide customer reviews and ratings.
 11. To implement email-based password recovery.
 12. To provide an administrative interface for managing platform information and users.
@@ -146,7 +146,7 @@ The proposed system should:
 5. Allow providers to prepare and send quotations.
 6. Allow customers to accept or reject quotations.
 7. Support booking status updates.
-8. Maintain provider portfolios and customer reviews.
+8. Review provider applications and customer reviews.
 9. Provide secure account access and password recovery.
 
 ---
@@ -165,15 +165,14 @@ Administrators can access the administrative interface to manage relevant platfo
 
 ## 4.2 Main System Modules
 
-The project is organized into six Django application modules.
+The project is organized into five Django application modules.
 
 | Django App | Main Responsibility |
 |---|---|
 | `users` | User accounts, authentication, and role management |
 | `services` | Service categories and service information |
 | `customers` | Customer dashboard, bookings, quotations, and reviews |
-| `servicers` | Provider dashboard, profiles, portfolios, and job management |
-| `chatbot` | Chatbot-related application functionality |
+| `servicers` | Provider dashboard, profiles, verification, and job management |
 | `notifications` | Notification-related application functionality |
 
 The exact responsibilities and individual functions of each module should be confirmed against the final source code before submission.
@@ -185,7 +184,7 @@ The customer module provides functionality for customers to:
 - Register and log in.
 - Browse available services.
 - View service provider profiles.
-- View provider portfolio information.
+- View approved provider profiles and service information.
 - Select a provider and request a service.
 - Describe the problem in a text field.
 - Upload multiple photographs of the problem.
@@ -203,7 +202,7 @@ The service provider module provides functionality for providers to:
 - Log in to their accounts.
 - Manage provider profile information.
 - Display profile photographs and service information.
-- Maintain a work portfolio.
+- Submit personal, business, and service verification documents.
 - View customer service requests.
 - Review problem descriptions and uploaded photographs.
 - Submit quotations with proposed prices and explanations.
@@ -523,7 +522,7 @@ Customers can use the dashboard to review their current and previous service req
 
 Customers can explore available service categories and view provider information.
 
-Provider profiles help customers understand the services offered by professionals. The application also includes provider portfolio functionality, allowing providers to display examples of completed work.
+Provider profiles and service-specific documents allow administrators to verify providers before their services are listed to customers.
 
 This provides customers with additional information when deciding which provider to contact.
 
@@ -550,7 +549,7 @@ The provider dashboard allows service providers to manage their work.
 
 Providers can review incoming requests, examine customer descriptions and photographs, and manage quotations and job information.
 
-The dashboard also provides access to profile and portfolio functionality.
+The dashboard also provides access to application status and profile management.
 
 ## 7.6 Quotation Management
 
@@ -572,7 +571,7 @@ The precise status values and transition rules should be documented from the fin
 
 ## 7.8 Provider Portfolio and Customer Reviews
 
-Providers can maintain portfolio information showing examples of their previous work.
+Providers can review application feedback and resubmit corrected information.
 
 Customers can also provide feedback and ratings after eligible completed bookings.
 
@@ -586,11 +585,11 @@ The process uses email-based password recovery. Gmail SMTP is configured as the 
 
 The password recovery process was tested during development, including resetting a password and successfully logging in with the updated credentials.
 
-## 7.10 Chatbot and Notifications Modules
+## 7.10 Notifications Module
 
-The project includes separate Django applications named `chatbot` and `notifications`.
+The project includes a Django application named `notifications`.
 
-Their detailed implementation, interfaces, external services, and supported behaviour should be described only after reviewing the final source code. This report does not assume that the chatbot uses a particular AI provider or that the notification module provides real-time delivery.
+Its detailed implementation and supported behaviour should be described only after reviewing the final source code. This report does not assume that the notification module provides real-time delivery.
 
 ---
 
@@ -625,7 +624,7 @@ The provider interface includes:
 
 - Provider dashboard.
 - Profile management.
-- Work portfolio.
+- Provider verification status.
 - Incoming service requests.
 - Customer problem descriptions.
 - Uploaded photographs.
@@ -763,7 +762,7 @@ Example:
 | Support provider quotations | Implemented |
 | Allow quotation acceptance and rejection | Implemented; rejection requires final testing confirmation |
 | Support booking status management | Implemented |
-| Provide provider portfolios | Implemented |
+| Verify provider applications and services | Implemented |
 | Support customer reviews | Implemented |
 | Provide email password recovery | Implemented and tested |
 
@@ -775,7 +774,7 @@ Example:
 
 **Quotation transparency:** Providers can submit proposed prices with explanations, allowing customers to review the quotation before accepting.
 
-**Provider information:** Profiles and portfolios give customers additional information about service providers.
+**Provider information:** Verified profiles and approved service details give customers information about service providers.
 
 **Booking management:** Customers and providers can follow the service request process through the application's booking management features.
 
@@ -870,7 +869,7 @@ KaamSathi is a web-based on-demand home services booking platform designed to co
 
 The application provides separate functionality for customers, service providers, and administrators. Customers can browse services, view provider profiles, describe their problems, upload multiple photographs, and request appointments. Providers can review requests and submit quotations containing proposed prices and explanations. Customers can then accept or reject quotations and follow their booking progress.
 
-The project also includes provider portfolios, customer reviews, and email-based password recovery. Python, Django, PostgreSQL, and Docker Compose provide the main technologies used in the application.
+The project also includes provider verification, customer reviews, and email-based password recovery. Python, Django, PostgreSQL, and Docker Compose provide the main technologies used in the application.
 
 During development, the project provided practical experience in web application development, database management, authentication, file uploads, booking workflows, email configuration, and application testing.
 

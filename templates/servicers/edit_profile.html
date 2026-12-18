@@ -1,161 +1,456 @@
-
 {% extends "servicers/provider_base.html" %}
 
 {% block provider_content %}
+<style>
+    .application-intro { color: #647570; max-width: 720px; }
+    .service-picker { border: 1px solid #e3ece8; border-radius: 14px; padding: 18px; background: #fbfdfc; }
+    .service-option { display: flex; align-items: center; gap: 10px; height: 100%; padding: 12px; border: 1px solid #e3ece8; border-radius: 12px; background: #fff; cursor: pointer; }
+    .service-option.is-selected { border-color: #145b50; background: #edf6f2; box-shadow: 0 0 0 1px #145b50; }
+    .service-option input { width: 18px; height: 18px; accent-color: #145b50; }
+    .service-option i { color: #145b50; font-size: 19px; }
+    .service-tags { display: flex; flex-wrap: wrap; gap: 8px; min-height: 34px; }
+    .service-tag { display: inline-flex; align-items: center; gap: 7px; padding: 6px 10px; border-radius: 18px; color: #145b50; background: #e8f2ee; font-size: 13px; font-weight: 700; }
+    .service-tag button { border: 0; padding: 0; color: inherit; background: transparent; line-height: 1; }
+    .service-document-card[hidden] { display: none !important; }
+    .custom-service-entry { border: 1px solid #e3ece8; border-radius: 12px; padding: 16px; background: #fbfdfc; }
+    .current-photo-preview { width: 72px; height: 72px; object-fit: cover; border-radius: 50%; }
+</style>
 
 <div class="provider-topbar">
     <div>
-        <h2>Edit Professional Profile</h2>
-        <p class="provider-muted mb-0">
-            Update your experience, skills, services and availability.
-        </p>
+        <h2>Provider Application</h2>
+        <p class="application-intro mb-0">Add your contact details, choose your services, and upload one supporting document for each service. Your application goes to an administrator for verification.</p>
     </div>
 </div>
+
+<form class="provider-panel mb-4" method="post">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="save_availability">
+    <fieldset>
+        <legend class="provider-panel-title">Working availability</legend>
+        <p class="provider-muted">These hours apply to every selected day. Clear all days to stop taking new bookings and clear your hours.</p>
+        {{ availability.non_field_errors }}{{ availability.working_days.errors }}
+        <div class="d-flex flex-wrap gap-3 mb-3">
+            {% for day in availability.working_days %}{{ day }}{% endfor %}
+        </div>
+        <div class="row g-3 mb-3">
+            <div class="col-sm-6">
+                <label for="{{ availability.working_start_time.id_for_label }}">Start time</label>
+                {{ availability.working_start_time }}{{ availability.working_start_time.errors }}
+            </div>
+            <div class="col-sm-6">
+                <label for="{{ availability.working_end_time.id_for_label }}">End time</label>
+                {{ availability.working_end_time }}{{ availability.working_end_time.errors }}
+            </div>
+        </div>
+        <button class="btn btn-primary" type="submit">Save availability</button>
+        <small class="provider-muted">Save separately from your application. No verification required.</small>
+    </fieldset>
+</form>
+
+{% if profile.application_status == 'REJECTED'  or profile.application_status == 'CHANGES' %}
+    {% if profile.application_rejection_reason %}
+    <div class="alert alert-warning">
+        <strong>Administrator feedback:</strong> {{ profile.application_rejection_reason }}
+    </div>
+    {% endif %}
+{% elif profile.application_status == 'APPROVED' %}
+    <div class="alert alert-info">
+        Changes to an approved profile will be reviewed again. Services affected by your changes will be unavailable while they are pending.
+    </div>
+{% endif %}
 
 <div class="provider-panel">
-
-    <h5 class="provider-panel-title">Account Information</h5>
-
-    <div class="bg-light rounded-3 p-4 mb-4">
-        <div class="row">
-
-            <div class="col-md-6 mb-3">
-                <label class="text-muted small">Username</label>
-                <p class="fw-semibold mb-0">
-                    {{ request.user.username }}
-                </p>
-            </div>
-
-            <div class="col-md-6 mb-3">
-                <label class="text-muted small">Full Name</label>
-                <p class="fw-semibold mb-0">
-                    {{ request.user.get_full_name|default:"Not provided" }}
-                </p>
-            </div>
-
-            <div class="col-md-6 mb-3">
-                <label class="text-muted small">Registered Email</label>
-                <p class="fw-semibold mb-0">
-                    {{ request.user.email|default:"Not provided" }}
-                </p>
-            </div>
-
-            <div class="col-md-6 mb-3">
-                <label class="text-muted small">Phone Number</label>
-                <p class="fw-semibold mb-0">
-                    {{ request.user.phone_number|default:"Not provided" }}
-                </p>
-            </div>
-
-            <div class="col-12">
-                <label class="text-muted small">Address</label>
-                <p class="fw-semibold mb-0">
-                    {{ request.user.location_address|default:"Not provided" }}
-                </p>
-            </div>
-
-        </div>
-    </div>
-
-    {% if profile.profile_photo %}
-        <div class="mb-4">
-            <label class="form-label fw-bold">Current Profile Photo</label>
-            <div>
-                <img src="{{ profile.profile_photo.url }}"
-                     alt="Profile Photo"
-                     class="rounded-circle"
-                     style="width:120px;height:120px;object-fit:cover;">
-            </div>
-        </div>
-    {% endif %}
-
-    <form method="POST" enctype="multipart/form-data">
+    <form method="post" enctype="multipart/form-data" novalidate>
         {% csrf_token %}
-
-        {% if form.errors %}
-            <div class="alert alert-danger">
-                Please correct the errors below.
-                {{ form.errors }}
-            </div>
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger">{{ form.non_field_errors }}</div>
         {% endif %}
 
-        <div class="mb-3">
-            <label class="form-label fw-bold">Professional Title</label>
-            {{ form.professional_title }}
-        </div>
-
-        <div class="mb-3">
-            <label class="form-label fw-bold">About You</label>
-            {{ form.bio }}
-        </div>
-
-        <div class="mb-3">
-            <label class="form-label fw-bold">Years of Experience</label>
-            {{ form.years_experience }}
-        </div>
-
-        <div class="mb-3">
-            <label class="form-label fw-bold">Skills and Specializations</label>
-            {{ form.skills }}
-        </div>
-
-        <div class="mb-3">
-            <label class="form-label fw-bold">Service Area</label>
-            {{ form.service_area }}
-        </div>
-
-        <hr class="my-4">
-
-        <h5 class="fw-bold mb-3">Working Availability</h5>
-
-        <p class="provider-muted">
-            Select the days and hours when customers can book your services.
-        </p>
-
-        <div class="mb-3">
-            <label class="form-label fw-bold">Working Days</label>
-            <div class="border rounded p-3">
-                {{ form.working_days }}
+        <fieldset class="mb-4">
+            <legend class="provider-panel-title">Your details</legend>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label" for="{{ form.full_name.id_for_label }}">Full name <span class="text-danger">*</span></label>
+                    {{ form.full_name }}{{ form.full_name.errors }}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="{{ form.email.id_for_label }}">Email address <span class="text-danger">*</span></label>
+                    {{ form.email }}{{ form.email.errors }}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="{{ form.phone_number.id_for_label }}">Phone number <span class="text-danger">*</span></label>
+                    {{ form.phone_number }}{{ form.phone_number.errors }}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="{{ form.city.id_for_label }}">City <span class="text-danger">*</span></label>
+                    {{ form.city }}{{ form.city.errors }}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="{{ form.profile_photo.id_for_label }}">Profile picture <span class="provider-muted">(optional, JPG/PNG up to 2 MB)</span></label>
+                    {% if profile.profile_photo %}
+                        <div class="mb-2"><img class="current-photo-preview" src="{{ profile.profile_photo.url }}" alt="Current profile picture"></div>
+                    {% endif %}
+                    {{ form.profile_photo }}{{ form.profile_photo.errors }}
+                    <div class="small mt-2" id="profile-photo-preview" aria-live="polite"></div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="{{ form.company_name.id_for_label }}">Business name <span class="provider-muted">(optional)</span></label>
+                    {{ form.company_name }}{{ form.company_name.errors }}
+                    <div class="form-text">Independent providers can leave this blank.</div>
+                </div>
             </div>
-        </div>
+        </fieldset>
 
-        <div class="row">
-            <div class="col-md-6 mb-3">
-                <label class="form-label fw-bold">Start Time</label>
-                {{ form.working_start_time }}
+        <fieldset class="mb-4">
+            <legend class="provider-panel-title">Professional title and services</legend>
+            <div class="row g-3 align-items-start">
+                <div class="col-lg-4">
+                    <label class="form-label" for="{{ form.professional_title.id_for_label }}">Professional title <span class="text-danger">*</span></label>
+                    {{ form.professional_title }}{{ form.professional_title.errors }}
+                </div>
+                <div class="col-lg-8">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                        <span class="form-label mb-0">Select your services <span class="text-danger">*</span></span>
+                        <button class="btn btn-sm btn-outline-success" type="button" id="show-add-service">
+                            + Add a service
+                        </button>
+                    </div>
+                    <div class="service-picker">
+                        <div class="row g-2">
+                            {% for option in form.service_options %}
+                                <div class="col-sm-6">
+                                    <label class="service-option" for="service-choice-{{ option.service.pk }}">
+                                        <input type="checkbox" name="offered_services" value="{{ option.service.pk }}" id="service-choice-{{ option.service.pk }}" {% if option.selected %}checked{% endif %}>
+                                        <span class="flex-grow-1">{{ option.service.name }}</span>
+                                        {% if option.service.is_provider_submitted and not option.service.is_active %}
+                                            <span class="badge text-bg-warning">Awaiting approval</span>
+                                        {% endif %}
+                                    </label>
+                                </div>
+                            {% empty %}
+                                <div class="col-12"><p class="provider-muted mb-0">No catalogue services are available yet. Add a service below to request one.</p></div>
+                            {% endfor %}
+                        </div>
+                        {{ form.offered_services.errors }}
+                    </div>
+                    <div class="mt-3">
+                        <span class="form-label d-block mb-2">Selected services</span>
+                        <div id="selected-service-tags" class="service-tags" aria-live="polite"></div>
+                    </div>
+
+                    <div id="add-service-panel" class="border rounded-3 p-3 mt-3" hidden>
+                        <div class="row g-2 align-items-end">
+                            <div class="col-md-6">
+                                <label class="form-label" for="new-service-name">Service name</label>
+                                <input class="form-control" id="new-service-name" maxlength="150" placeholder="Example: Window installation">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" for="new-service-category">Category</label>
+                                <select class="form-select" id="new-service-category">
+                                    <option value="">Choose category</option>
+                                    {% for category in form.categories %}
+                                        <option value="{{ category.pk }}">{{ category.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-2 d-grid">
+                                <button class="btn btn-success" type="button" id="add-service">+ Add</button>
+                            </div>
+                        </div>
+                        <p class="form-text mb-0 mt-2">New services stay hidden from customers until an administrator approves the service document.</p>
+                        <div id="custom-service-errors" class="text-danger small mt-2" role="alert"></div>
+                    </div>
+                </div>
             </div>
+        </fieldset>
 
-            <div class="col-md-6 mb-3">
-                <label class="form-label fw-bold">End Time</label>
-                {{ form.working_end_time }}
+        <fieldset class="mb-4">
+            <legend class="provider-panel-title">Service documents</legend>
+            <p class="provider-muted">Upload a separate PDF, JPG, or PNG supporting document (up to 5 MB) for every selected service. These private files are only visible to you and administrators.</p>
+            <div id="service-document-list">
+                {% for service, document_field, remove_field, existing_document in service_document_rows %}
+                    <div class="service-document-card border rounded-3 p-3 mb-3" data-service-document-for="{{ service.pk }}">
+                        <h3 class="h6 fw-bold">{{ service.name }}</h3>
+                        {% if existing_document %}
+                            <p class="small mb-2">
+                                Current file:
+                                <a href="{% url 'provider_document_file' 'service' existing_document.pk %}" target="_blank" rel="noopener">View securely</a>
+                                <span class="text-muted">({{ existing_document.get_status_display }})</span>
+                                {% if existing_document.rejection_reason %}<span class="text-danger">{{ existing_document.rejection_reason }}</span>{% endif %}
+                            </p>
+                            <div class="form-check mb-2">
+                                {{ remove_field }}
+                                <label class="form-check-label" for="{{ remove_field.id_for_label }}">Remove current document</label>
+                            </div>
+                        {% endif %}
+                        <label class="form-label" for="{{ document_field.id_for_label }}">{{ document_field.label }}</label>
+                        {{ document_field }}{{ document_field.errors }}
+                        <div class="small mt-2" id="preview-{{ document_field.id_for_label }}" aria-live="polite"></div>
+                    </div>
+                {% endfor %}
+
+                {% for row in form.custom_service_rows %}
+                    <div class="service-document-card custom-service-entry mb-3" data-custom-service-entry data-custom-index="{{ row.index }}">
+                        <input type="hidden" name="custom_service_names" value="{{ row.name }}">
+                        <input type="hidden" name="custom_service_categories" value="{{ row.category_id }}">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                            <h3 class="h6 fw-bold mb-0">{{ row.name }} <span class="text-muted fw-normal">({{ row.category_name }})</span></h3>
+                            <button type="button" class="btn btn-sm btn-outline-danger remove-custom-service" aria-label="Remove {{ row.name }}">Remove</button>
+                        </div>
+                        <label class="form-label" for="{{ row.document_field.id_for_label }}">{{ row.document_field.label }}</label>
+                        {{ row.document_field }}{{ row.document_field.errors }}
+                        <div class="small mt-2" id="preview-{{ row.document_field.id_for_label }}" aria-live="polite"></div>
+                    </div>
+                {% endfor %}
             </div>
-        </div>
-
-        <div class="mb-3">
-            <label class="form-label fw-bold">Profile Photo</label>
-            {{ form.profile_photo }}
-        </div>
-
-        <div class="mb-4">
-            <label class="form-label fw-bold">Services You Provide</label>
-            <div class="border rounded p-3">
-                {{ form.offered_services }}
-            </div>
-        </div>
+            <div id="custom-service-inputs"></div>
+        </fieldset>
 
         <div class="d-flex flex-wrap gap-2">
-            <button type="submit" class="btn btn-primary">
-                <i class="bi bi-check-circle"></i> Save Profile
+            {% if can_save_draft %}
+                <button type="submit" name="action" value="save_draft" class="btn btn-outline-secondary">Save draft</button>
+            {% endif %}
+            <button type="submit" name="action" value="submit_application" class="btn btn-primary px-4">
+                {% if profile.application_status == 'APPROVED' %}Submit Changes for Verification{% else %}Submit for Verification{% endif %}
             </button>
-
-            <a href="{% url 'provider_profile' %}"
-               class="btn btn-outline-secondary">
-                Cancel
-            </a>
+            <a href="{% url 'provider_profile' %}" class="btn btn-outline-secondary">Cancel</a>
         </div>
-
     </form>
-
 </div>
 
+<script>
+const serviceCheckboxes = Array.from(document.querySelectorAll('input[name="offered_services"]'));
+const selectedServiceTags = document.getElementById('selected-service-tags');
+const customServiceInputs = document.getElementById('custom-service-inputs');
+const customServiceErrors = document.getElementById('custom-service-errors');
+const addServicePanel = document.getElementById('add-service-panel');
+let customServiceCount = document.querySelectorAll('[data-custom-service-entry]').length;
+
+function renderServiceTags() {
+    selectedServiceTags.replaceChildren();
+    serviceCheckboxes.filter(function (checkbox) { return checkbox.checked; }).forEach(function (checkbox) {
+        const label = document.querySelector('label[for="' + checkbox.id + '"]');
+        if (label) label.classList.add('is-selected');
+        const text = label ? label.querySelector('span.flex-grow-1') : null;
+        const name = text ? text.textContent.trim() : checkbox.value;
+        const tag = document.createElement('span');
+        tag.className = 'service-tag';
+        const title = document.createElement('span');
+        title.textContent = name;
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.setAttribute('aria-label', 'Remove ' + name);
+        remove.textContent = '×';
+        remove.addEventListener('click', function () {
+            checkbox.checked = false;
+            updateServiceDocuments();
+        });
+        tag.append(title, remove);
+        selectedServiceTags.appendChild(tag);
+    });
+    serviceCheckboxes.filter(function (checkbox) { return !checkbox.checked; }).forEach(function (checkbox) {
+        const label = document.querySelector('label[for="' + checkbox.id + '"]');
+        if (label) label.classList.remove('is-selected');
+    });
+
+    document.querySelectorAll('[data-custom-service-entry]').forEach(function (entry) {
+        const nameInput = entry.querySelector('input[name="custom_service_names"]');
+        if (!nameInput || !nameInput.value) return;
+        const tag = document.createElement('span');
+        tag.className = 'service-tag';
+        const title = document.createElement('span');
+        title.textContent = nameInput.value;
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.setAttribute('aria-label', 'Remove ' + nameInput.value);
+        remove.textContent = '×';
+        remove.addEventListener('click', function () { entry.remove(); updateServiceDocuments(); });
+        tag.append(title, remove);
+        selectedServiceTags.appendChild(tag);
+    });
+    if (!selectedServiceTags.childElementCount) {
+        const emptyState = document.createElement('span');
+        emptyState.className = 'provider-muted small';
+        emptyState.textContent = 'No services selected yet.';
+        selectedServiceTags.appendChild(emptyState);
+    }
+}
+
+function reindexCustomServiceRows() {
+    const entries = Array.from(document.querySelectorAll('[data-custom-service-entry]'));
+    customServiceCount = entries.length;
+    entries.forEach(function (entry, index) {
+        entry.dataset.customIndex = index;
+        const file = entry.querySelector('input[type="file"]');
+        const label = entry.querySelector('label[for]');
+        const preview = entry.querySelector('[aria-live="polite"]');
+        if (!file) return;
+        file.name = 'custom_service_document_' + index;
+        file.id = 'id_custom_service_document_' + index;
+        if (label) label.htmlFor = file.id;
+        if (preview) preview.id = 'preview-' + file.id;
+    });
+}
+
+function updateServiceDocuments() {
+    const selected = new Set(
+        serviceCheckboxes.filter(function (checkbox) { return checkbox.checked; }).map(function (checkbox) { return checkbox.value; })
+    );
+    document.querySelectorAll('[data-service-document-for]').forEach(function (card) {
+        card.hidden = !selected.has(card.dataset.serviceDocumentFor);
+    });
+    reindexCustomServiceRows();
+    document.querySelectorAll('[data-custom-service-entry]').forEach(function (card) { card.hidden = false; });
+    renderServiceTags();
+}
+
+serviceCheckboxes.forEach(function (checkbox) {
+    checkbox.addEventListener('change', updateServiceDocuments);
+});
+document.querySelectorAll('.remove-custom-service').forEach(function (button) {
+    button.addEventListener('click', function () {
+        button.closest('[data-custom-service-entry]').remove();
+        updateServiceDocuments();
+    });
+});
+
+document.getElementById('show-add-service').addEventListener('click', function () {
+    addServicePanel.hidden = !addServicePanel.hidden;
+    if (!addServicePanel.hidden) document.getElementById('new-service-name').focus();
+});
+
+document.getElementById('add-service').addEventListener('click', function () {
+    const nameInput = document.getElementById('new-service-name');
+    const categoryInput = document.getElementById('new-service-category');
+    const name = nameInput.value.trim();
+    const categoryId = categoryInput.value;
+    customServiceErrors.textContent = '';
+    if (!name || name.length > 150) {
+        customServiceErrors.textContent = 'Enter a service name of 1 to 150 characters.';
+        nameInput.focus();
+        return;
+    }
+    if (!categoryId) {
+        customServiceErrors.textContent = 'Choose a category for this service.';
+        categoryInput.focus();
+        return;
+    }
+    if (customServiceCount >= 10) {
+        customServiceErrors.textContent = 'You can add up to 10 custom services at a time.';
+        return;
+    }
+    const duplicate = serviceCheckboxes.some(function (checkbox) {
+        const label = document.querySelector('label[for="' + checkbox.id + '"]');
+        const serviceName = label && label.querySelector('span.flex-grow-1');
+        return serviceName && serviceName.textContent.trim().toLowerCase() === name.toLowerCase();
+    }) || Array.from(document.querySelectorAll('input[name="custom_service_names"]'))
+        .some(function (input) { return input.value.toLowerCase() === name.toLowerCase(); });
+    if (duplicate) {
+        customServiceErrors.textContent = 'That service is already selected.';
+        return;
+    }
+
+    const index = customServiceCount;
+    const categoryName = categoryInput.options[categoryInput.selectedIndex].text;
+    const entry = document.createElement('div');
+    entry.className = 'service-document-card custom-service-entry mb-3';
+    entry.dataset.customServiceEntry = '';
+
+    const hiddenName = document.createElement('input');
+    hiddenName.type = 'hidden';
+    hiddenName.name = 'custom_service_names';
+    hiddenName.value = name;
+    const hiddenCategory = document.createElement('input');
+    hiddenCategory.type = 'hidden';
+    hiddenCategory.name = 'custom_service_categories';
+    hiddenCategory.value = categoryId;
+
+    const headingRow = document.createElement('div');
+    headingRow.className = 'd-flex justify-content-between align-items-start gap-2 mb-2';
+    const heading = document.createElement('h3');
+    heading.className = 'h6 fw-bold mb-0';
+    heading.textContent = name + ' ';
+    const categoryText = document.createElement('span');
+    categoryText.className = 'text-muted fw-normal';
+    categoryText.textContent = '(' + categoryName + ')';
+    heading.appendChild(categoryText);
+    const removeButton = document.createElement('button');
+    removeButton.type = 'button';
+    removeButton.className = 'btn btn-sm btn-outline-danger remove-custom-service';
+    removeButton.textContent = 'Remove';
+    removeButton.setAttribute('aria-label', 'Remove ' + name);
+    removeButton.addEventListener('click', function () {
+        entry.remove();
+        reindexCustomServiceRows();
+        updateServiceDocuments();
+    });
+    headingRow.append(heading, removeButton);
+
+    const label = document.createElement('label');
+    label.className = 'form-label';
+    label.htmlFor = 'id_custom_service_document_' + index;
+    label.textContent = 'Supporting document for ' + name;
+    const file = document.createElement('input');
+    file.type = 'file';
+    file.id = label.htmlFor;
+    file.name = 'custom_service_document_' + index;
+    file.accept = '.pdf,.jpg,.jpeg,.png';
+    file.className = 'form-control';
+    file.setAttribute('data-private-document-input', 'true');
+    const preview = document.createElement('div');
+    preview.className = 'small mt-2';
+    preview.id = 'preview-' + file.id;
+    preview.setAttribute('aria-live', 'polite');
+    file.addEventListener('change', function () { previewSelectedFile(file, preview); });
+
+    entry.append(hiddenName, hiddenCategory, headingRow, label, file, preview);
+    customServiceInputs.appendChild(entry);
+    reindexCustomServiceRows();
+    nameInput.value = '';
+    updateServiceDocuments();
+});
+
+function previewSelectedFile(input, preview) {
+    preview.replaceChildren();
+    const file = input.files && input.files[0];
+    if (!file) return;
+    const objectUrl = URL.createObjectURL(file);
+    if (file.type.startsWith('image/')) {
+        const image = document.createElement('img');
+        image.src = objectUrl;
+        image.alt = 'Selected document preview';
+        image.style.maxWidth = '220px';
+        image.style.maxHeight = '180px';
+        image.className = 'img-thumbnail';
+        preview.appendChild(image);
+    } else {
+        const link = document.createElement('a');
+        link.href = objectUrl;
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.textContent = 'Preview selected PDF';
+        preview.appendChild(link);
+    }
+}
+
+document.querySelectorAll('input[data-private-document-input]').forEach(function (input) {
+    input.addEventListener('change', function () {
+        const preview = document.getElementById('preview-' + input.id);
+        if (preview) previewSelectedFile(input, preview);
+    });
+});
+document.getElementById('{{ form.profile_photo.id_for_label }}').addEventListener('change', function () {
+    const preview = document.getElementById('profile-photo-preview');
+    preview.replaceChildren();
+    const file = this.files && this.files[0];
+    if (!file) return;
+    const image = document.createElement('img');
+    image.src = URL.createObjectURL(file);
+    image.alt = 'Selected profile picture preview';
+    image.className = 'current-photo-preview';
+    preview.appendChild(image);
+});
+updateServiceDocuments();
+</script>
 {% endblock %}

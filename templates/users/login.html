@@ -1,39 +1,170 @@
 {% extends "base.html" %}
 
+{% block title %}Log In | KaamSathi{% endblock %}
+
+{% block page_styles %}
+<style>
+    .ks-login {
+        --ks-login-green: #10483F;
+        --ks-login-muted: #647570;
+        --ks-login-border: #DFE9E4;
+        padding: 20px 0;
+        background: #F5F8F6;
+    }
+    .ks-login-card {
+        width: min(460px, calc(100% - 30px));
+        margin: 0 auto;
+        padding: clamp(22px, 3vw, 32px);
+        border: 1px solid var(--ks-login-border);
+        border-radius: 16px;
+        background: #fff;
+        box-shadow: 0 12px 32px rgba(28, 61, 51, .06);
+    }
+    .ks-login-label {
+        margin: 0 0 10px;
+        color: #145B50;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: .12em;
+        text-align: center;
+        text-transform: uppercase;
+    }
+    .ks-login h1 {
+        margin: 0;
+        color: var(--ks-login-green);
+        font-size: clamp(28px, 4vw, 36px);
+        font-weight: 750;
+        letter-spacing: -.04em;
+        text-align: center;
+    }
+    .ks-login-intro {
+        margin: 9px 0 24px;
+        color: var(--ks-login-muted);
+        font-size: 14px;
+        text-align: center;
+    }
+    .ks-login-errors {
+        margin: 0 0 16px;
+        padding: 11px 13px;
+        border: 1px solid #F0D1CC;
+        border-radius: 8px;
+        color: #873B32;
+        background: #FFF2F0;
+        font-size: 13px;
+    }
+    .ks-login-errors ul { margin: 0; padding-left: 18px; }
+    .ks-login-field { margin-bottom: 16px; }
+    .ks-login-field label {
+        display: block;
+        margin-bottom: 6px;
+        color: #344740;
+        font-size: 13px;
+        font-weight: 650;
+    }
+    .ks-login-field input {
+        width: 100%;
+        min-height: 44px;
+        padding: 9px 11px;
+        border: 1px solid #D5E1DB;
+        border-radius: 7px;
+        color: #20312C;
+        background: #FBFCFB;
+        font: inherit;
+        font-size: 14px;
+    }
+    .ks-login-field input:focus {
+        border-color: #145B50;
+        outline: 3px solid rgba(20, 91, 80, .12);
+        background: #fff;
+    }
+    .ks-login-field ul {
+        margin: 5px 0 0;
+        padding-left: 18px;
+        color: #873B32;
+        font-size: 12px;
+    }
+    .ks-login-reset {
+        display: block;
+        margin: -4px 0 18px;
+        color: #145B50;
+        font-size: 13px;
+        font-weight: 600;
+        text-align: right;
+        text-decoration: none;
+    }
+    .ks-login-reset:hover { text-decoration: underline; }
+    .ks-login-submit {
+        width: 100%;
+        min-height: 46px;
+        border: 1px solid var(--ks-login-green);
+        border-radius: 7px;
+        color: #fff;
+        background: var(--ks-login-green);
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+    .ks-login-submit:hover { background: #145B50; }
+    .ks-login-signup {
+        margin: 18px 0 0;
+        color: var(--ks-login-muted);
+        font-size: 13px;
+        text-align: center;
+    }
+    .ks-login-signup a {
+        color: #145B50;
+        font-weight: 700;
+        text-decoration: none;
+    }
+    .ks-login-signup a:hover { text-decoration: underline; }
+    .ks-login a:focus-visible,
+    .ks-login button:focus-visible {
+        outline: 3px solid #E5A33B;
+        outline-offset: 3px;
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="container my-5">
-    <div class="row justify-content-center">
-        <div class="col-md-6 col-lg-5">
-            <div class="card shadow-sm border-0 rounded-lg">
-                <div class="card-header bg-white text-center py-4">
-                    <h3 class="mb-0 fw-bold">Welcome Back</h3>
-                    <p class="text-muted mb-0">Log in to your KaamSathi account</p>
+<main class="ks-login">
+    <section class="ks-login-card" aria-labelledby="ks-login-title">
+        <p class="ks-login-label">Welcome back</p>
+        <h1 id="ks-login-title">Log in to KaamSathi</h1>
+        <p class="ks-login-intro">Sign in to continue to your account.</p>
+        {% if preview_mode %}
+            <p class="alert alert-info py-2 small" role="status">
+                Read-only Admin preview. Sign-in is disabled.
+            </p>
+        {% endif %}
+
+        <form method="post">
+            {% if not preview_mode %}{% csrf_token %}{% endif %}
+            <fieldset {% if preview_mode %}disabled{% endif %}>
+                {% if form.non_field_errors %}
+                    <div class="ks-login-errors" role="alert">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+                <div class="ks-login-field">
+                    <label for="{{ form.username.id_for_label }}">Username</label>
+                    {{ form.username }}
+                    {% if form.username.errors %}<ul role="alert">{% for error in form.username.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
                 </div>
-                <div class="card-body p-4">
-                    {% if form.errors %}
-                        <div class="alert alert-danger" role="alert">
-                            <strong>Login failed:</strong> Please check your username and password!
-                        </div>
-                    {% endif %}
-                    <form method="POST">
-                        {% csrf_token %}
-                        {{ form.as_p }}
-                        <div class="d-grid mt-4">
-                            <button type="submit" class="btn btn-primary btn-lg">Login</button>
-                        </div>
-                        <div class="text-end mt-3">
-    <a href="{% url 'password_reset' %}"
-       class="text-primary text-decoration-none">
-        Forgot Password?
-    </a>
-</div>
-                    </form>
+                <div class="ks-login-field">
+                    <label for="{{ form.password.id_for_label }}">Password</label>
+                    {{ form.password }}
+                    {% if form.password.errors %}<ul role="alert">{% for error in form.password.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
                 </div>
-                <div class="card-footer bg-white text-center py-3">
-                    Don't have an account? <a href="{% url 'register' %}" class="text-primary fw-bold text-decoration-none">Sign Up</a>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
+                {% if not preview_mode %}<a class="ks-login-reset" href="{% url 'password_reset' %}">Forgot password?</a>{% endif %}
+                <button class="ks-login-submit" type="submit">Log in</button>
+            </fieldset>
+        </form>
+
+        {% if not preview_mode %}
+            <p class="ks-login-signup">
+                Don’t have an account? <a href="{% url 'register' %}">Sign up</a>
+            </p>
+        {% endif %}
+    </section>
+</main>
 {% endblock %}

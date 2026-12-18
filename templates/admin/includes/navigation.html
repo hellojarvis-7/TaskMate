@@ -1,0 +1,28 @@
+<aside class="ks-admin-sidebar">
+    <p class="ks-admin-label">Admin workspace</p>
+    <nav class="ks-admin-nav" aria-label="Admin navigation">
+        <a href="{% url 'admin:index' %}" class="ks-admin-nav-link{% if request.resolver_match.url_name == 'index' %} is-active{% endif %}">Dashboard</a>
+
+        <p class="ks-admin-nav-section-label">Marketplace</p>
+        <a href="{% url 'admin:servicers_providerprofile_changelist' %}" class="ks-admin-nav-link{% if request.resolver_match.url_name == 'servicers_providerprofile_changelist' or request.resolver_match.url_name == 'servicers_providerprofile_change' %} is-active{% endif %}">Provider applications</a>
+        <a href="{% url 'admin:users_user_changelist' %}" class="ks-admin-nav-link{% if request.resolver_match.url_name == 'users_user_changelist' or request.resolver_match.url_name == 'users_user_change' %} is-active{% endif %}">User accounts</a>
+        <a href="{% url 'admin:customers_servicerequest_changelist' %}" class="ks-admin-nav-link{% if request.resolver_match.url_name == 'customers_servicerequest_changelist' or request.resolver_match.url_name == 'customers_servicerequest_change' %} is-active{% endif %}">Bookings</a>
+        <a href="{% url 'admin:services_servicelisting_changelist' %}" class="ks-admin-nav-link{% if request.resolver_match.url_name == 'services_servicelisting_changelist' or request.resolver_match.url_name == 'services_servicelisting_change' %} is-active{% endif %}">Services</a>
+        <a href="{% url 'admin:services_category_changelist' %}" class="ks-admin-nav-link{% if request.resolver_match.url_name == 'services_category_changelist' or request.resolver_match.url_name == 'services_category_change' %} is-active{% endif %}">Service categories</a>
+        <a href="{% url 'admin:customers_payment_changelist' %}" class="ks-admin-nav-link{% if request.resolver_match.url_name == 'customers_payment_changelist' or request.resolver_match.url_name == 'customers_payment_change' %} is-active{% endif %}">Payments</a>
+        <a href="{% url 'admin:customers_review_changelist' %}" class="ks-admin-nav-link{% if request.resolver_match.url_name == 'customers_review_changelist' or request.resolver_match.url_name == 'customers_review_change' %} is-active{% endif %}">Reviews</a>
+        <a href="/" target="_blank" rel="noopener" class="ks-admin-nav-link">VIEW SITE</a>
+        <details class="ks-admin-nav-site">
+            <summary class="ks-admin-nav-link">Preview pages</summary>
+            <div class="ks-admin-nav-site-options">
+                <a href="{% url 'admin_customer_preview' %}" target="_blank" rel="noopener" class="ks-admin-nav-link">Customer preview</a>
+                <a href="{% url 'admin_provider_preview' %}" target="_blank" rel="noopener" class="ks-admin-nav-link">Provider preview</a>
+                <a href="{% url 'admin_login_preview' %}" target="_blank" rel="noopener" class="ks-admin-nav-link">Login preview</a>
+            </div>
+        </details>
+        <form method="post" action="{% url 'admin:logout' %}" class="ks-admin-nav-logout">
+            {% csrf_token %}
+            <button type="submit" class="ks-admin-nav-link ks-admin-nav-button">Log out</button>
+        </form>
+    </nav>
+</aside>

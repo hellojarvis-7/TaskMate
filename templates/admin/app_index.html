@@ -1,7 +1,7 @@
 {% extends "admin/base_site.html" %}
 {% load i18n %}
 
-{% block title %}{{ title }} | {{ site_title }}{% endblock %}
+{% block title %}{% if app_list %}{{ app_list.0.name }}{% else %}Admin workspace{% endif %} | KaamSathi Admin Portal{% endblock %}
 
 {% block extrastyle %}
 {{ block.super }}
@@ -15,47 +15,36 @@
         --ks-muted: #647570;
         display: grid;
         grid-template-columns: 258px minmax(0, 1fr);
-        min-height: calc(100vh - 64px);
+        min-height: calc(100vh - 92px);
         background: var(--ks-page);
     }
     #content:has(.ks-app-shell) { box-sizing: border-box; width: 100% !important; margin-right: 0 !important; padding: 0 !important; }
     #content-main:has(.ks-app-shell) { box-sizing: border-box; width: 100% !important; min-width: 0; float: none !important; margin: 0 !important; }
-    body:has(.ks-app-shell) #content-related,
-    body:has(.ks-app-shell) #user-tools { display: none !important; }
-    .ks-app-sidebar { min-width: 0; padding: 24px 16px; color: #fff; background: var(--ks-teal-deep); }
-    .ks-app-label { margin: 0 10px 12px; color: #BFD4CD; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
-    .ks-app-nav { display: flex; flex-direction: column; gap: 5px; max-height: calc(100vh - 185px); overflow-y: auto; padding: 0 2px 4px; }
-    .ks-app-nav a { color: #E5EFEB; text-decoration: none; }
-    .ks-app-nav a:hover { color: #fff; background: rgba(255,255,255,.1); }
-    .ks-app-nav a:focus-visible { outline: 3px solid var(--ks-saffron); outline-offset: 2px; }
-    .ks-app-overview-link, .ks-app-app-link, .ks-app-account-link { display: block; padding: 10px 12px; border-radius: 9px; font-size: 13px; }
-    .ks-app-overview-link { margin-bottom: 8px; font-weight: 700; }
-    .ks-app-overview-link.is-active,
-    .ks-app-app.is-active > .ks-app-app-link { color: #fff !important; background: rgba(255,255,255,.14); }
-    .ks-app-app { padding: 3px 0 7px; border-top: 1px solid rgba(255,255,255,.12); }
-    .ks-app-app-link { color: #fff !important; font-weight: 700; }
-    .ks-app-model-links { display: grid; gap: 2px; padding: 0 0 0 10px; }
-    .ks-app-model-link { display: block; padding: 7px 10px; border-radius: 7px; color: #C8DBD4 !important; font-size: 12px; }
-    .ks-app-account-links { display: grid; gap: 3px; margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.2); }
+    body:has(.ks-app-shell) #content-related { display: none !important; }
     .ks-app-main { min-width: 0; padding: clamp(20px, 3vw, 38px); }
     .ks-app-heading { margin: 0 0 22px; color: var(--ks-teal-deep); font-size: clamp(24px, 3vw, 32px); font-weight: 750; }
-    .ks-app-models { overflow-x: auto; border: 1px solid var(--ks-border); border-radius: 13px; background: #fff; box-shadow: 0 3px 12px rgba(20,62,53,.04); }
-    .ks-app-models table { width: 100%; border-collapse: collapse; }
-    .ks-app-models th, .ks-app-models td { padding: 13px 16px; border-top: 1px solid #EEF2F0; text-align: left; }
-    .ks-app-models thead th { border-top: 0; color: var(--ks-teal-deep); font-size: 13px; }
-    .ks-app-models a { color: var(--ks-teal); font-weight: 650; text-decoration: none; }
-    .ks-app-models a:hover { text-decoration: underline; }
+    .ks-app-intro { margin: -10px 0 22px; color: var(--ks-muted); font-size: 14px; }
+    .ks-app-models { display: grid; gap: 10px; }
+    .ks-app-model-link { display: block; padding: 14px 16px; border: 1px solid var(--ks-border); border-radius: 11px; color: var(--ks-teal-deep); background: #fff; text-decoration: none; box-shadow: 0 3px 12px rgba(20,62,53,.04); }
+    .ks-app-model-link:hover { border-color: #B8D3C9; background: #F7FBF9; }
+    .ks-app-model-link strong { display: block; font-size: 14px; }
+    .ks-app-model-link span { display: block; margin-top: 4px; color: var(--ks-muted); font-size: 12px; }
+    .ks-service-admin-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 14px; }
+    .ks-service-admin-card { padding: 19px; border: 1px solid var(--ks-border); border-radius: 13px; background: #fff; box-shadow: 0 3px 12px rgba(20,62,53,.04); }
+    .ks-service-admin-card h2 { margin: 0; color: var(--ks-teal-deep); font-size: 17px; font-weight: 750; }
+    .ks-service-admin-card p { margin: 7px 0 16px; color: var(--ks-muted); font-size: 13px; line-height: 1.5; }
+    .ks-service-admin-actions { display: flex; flex-wrap: wrap; gap: 9px; }
+    .ks-service-admin-actions a { display: inline-flex; align-items: center; justify-content: center; min-height: 38px; padding: 8px 12px; border: 1px solid #B8D3C9; border-radius: 8px; color: var(--ks-teal-deep); background: #F4F8F6; font-size: 12px; font-weight: 700; text-decoration: none; }
+    .ks-service-admin-actions a:first-child { border-color: var(--ks-teal); color: #fff; background: var(--ks-teal); }
+    .ks-service-admin-actions a:first-child:hover { background: var(--ks-teal-deep); }
+    .ks-service-admin-actions a:focus-visible { outline: 3px solid var(--ks-saffron); outline-offset: 2px; }
     .ks-app-empty { color: var(--ks-muted); }
     @media (max-width: 900px) {
-        .ks-app-shell { grid-template-columns: 1fr; }
-        .ks-app-sidebar { padding: 14px 18px; }
-        .ks-app-nav { max-height: 38vh; }
+        .ks-app-shell { grid-template-columns: 1fr; min-height: auto; }
         .ks-app-main { padding: 23px; }
     }
     @media (max-width: 640px) {
-        .ks-app-sidebar { padding: 12px 14px; }
         .ks-app-main { padding: 19px 14px 25px; }
-        .ks-app-models th, .ks-app-models td { padding: 11px 10px; }
     }
 </style>
 {% endblock %}
@@ -65,51 +54,43 @@
 
 {% block content %}
 <div class="ks-app-shell">
-    <aside class="ks-app-sidebar">
-        <p class="ks-app-label">Administration</p>
-        <nav class="ks-app-nav" aria-label="Admin navigation">
-            <a href="{% url 'admin:index' %}" class="ks-app-overview-link{% if request.resolver_match.url_name == 'index' %} is-active{% endif %}">Dashboard overview</a>
-            {% for nav_app in available_apps %}
-                <section class="ks-app-app{% if request.resolver_match.kwargs.app_label == nav_app.app_label %} is-active{% endif %}">
-                    <a href="{{ nav_app.app_url }}" class="ks-app-app-link">{{ nav_app.name }}</a>
-                    <div class="ks-app-model-links">
-                        {% for model in nav_app.models %}
-                            {% if model.admin_url %}<a href="{{ model.admin_url }}" class="ks-app-model-link">{{ model.name }}</a>{% endif %}
-                        {% endfor %}
-                    </div>
-                </section>
-            {% endfor %}
-            <div class="ks-app-account-links" aria-label="Account and site links">
-                <a href="{% url 'admin:password_change' %}" class="ks-app-account-link">Change password</a>
-                <a href="{% url 'admin:logout' %}" class="ks-app-account-link">Log out</a>
-                <a href="/" target="_blank" rel="noopener" class="ks-app-account-link">View website</a>
-            </div>
-        </nav>
-    </aside>
+    {% include "admin/includes/navigation.html" %}
 
     <main class="ks-app-main">
         {% for app in app_list %}
             <h1 class="ks-app-heading">{{ app.name }}</h1>
-            <div class="ks-app-models">
-                <table>
-                    <thead>
-                        <tr><th scope="col">{% translate "Model" %}</th><th scope="col">{% translate "Add" %}</th><th scope="col">{% translate "Change" %}</th></tr>
-                    </thead>
-                    <tbody>
-                        {% for model in app.models %}
-                            <tr>
-                                <th scope="row">
-                                    {% if model.admin_url %}<a href="{{ model.admin_url }}">{{ model.name }}</a>{% else %}{{ model.name }}{% endif %}
-                                </th>
-                                <td>{% if model.add_url %}<a href="{{ model.add_url }}" class="addlink">{% translate "Add" %}</a>{% endif %}</td>
-                                <td>{% if model.admin_url %}<a href="{{ model.admin_url }}" class="changelink">{% translate "Change" %}</a>{% endif %}</td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
+            {% if app.app_label == "services" %}
+                <p class="ks-app-intro">Manage the marketplace service catalogue and organize services into customer-facing categories.</p>
+                <div class="ks-service-admin-cards">
+                    {% for model in app.models %}
+                        {% if model.object_name == "Category" or model.object_name == "ServiceListing" %}
+                            <section class="ks-service-admin-card">
+                                <h2>{% if model.object_name == "Category" %}Service categories{% else %}Service catalogue{% endif %}</h2>
+                                <p>{% if model.object_name == "Category" %}Create and maintain the categories customers use to browse services.{% else %}Review services, manage availability, and check whether each service came from the catalogue or a provider application.{% endif %}</p>
+                                <div class="ks-service-admin-actions">
+                                    {% if model.admin_url %}<a href="{{ model.admin_url }}">Manage {% if model.object_name == "Category" %}categories{% else %}services{% endif %}</a>{% endif %}
+                                    {% if model.add_url %}<a href="{{ model.add_url }}">Add {% if model.object_name == "Category" %}category{% else %}service{% endif %}</a>{% endif %}
+                                </div>
+                            </section>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="ks-app-intro">Choose one of the available actions for this section.</p>
+                <div class="ks-app-models">
+                    {% for model in app.models %}
+                        {% if model.admin_url and model.object_name != "Notification" and model.object_name != "ServiceRequestPhoto" and model.object_name != "ProviderVerificationReview" and model.object_name != "Group" %}
+                            <a class="ks-app-model-link" href="{{ model.admin_url }}">
+                                <strong>{{ model.name }}</strong>
+                                <span>View and manage {{ model.name|lower }}.</span>
+                            </a>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            {% endif %}
         {% empty %}
-            <p class="ks-app-empty">{% translate "You don’t have permission to view or edit anything." %}</p>
+            <h1 class="ks-app-heading">Admin workspace</h1>
+            <p class="ks-app-empty">{% translate "Choose a marketplace task from the navigation." %}</p>
         {% endfor %}
     </main>
 </div>

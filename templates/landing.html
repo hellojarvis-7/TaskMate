@@ -1,50 +1,442 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block content %}
-<section class="hero text-center py-5">
-    <div class="container py-5">
-        <h1 class="display-4 fw-bold mb-3">On-Demand Home Services</h1>
-        <p class="lead text-muted mb-4">Find skilled professionals for cleaning, repair, and beauty services instantly.
-        </p>
-        {% if user.is_authenticated %}
-            {% if user.role == 'CUSTOMER' %}
-                <a class="btn btn-primary btn-lg px-4 me-md-2" href="{% url 'customer_dashboard' %}">Go to Dashboard</a>
-            {% elif user.role == 'SERVICER' %}
-                <a class="btn btn-outline-secondary btn-lg px-4" href="{% url 'servicer_dashboard' %}">Provider Dashboard</a>
-            {% else %}
-                <a class="btn btn-dark btn-lg px-4" href="/admin/">Admin Panel</a>
-            {% endif %}
-        {% else %}
-            <a class="btn btn-primary btn-lg px-4 me-md-2" href="{% url 'login' %}">Book a Service</a>
-            <a class="btn btn-outline-secondary btn-lg px-4" href="{% url 'register' %}">Become a Provider</a>
-        {% endif %}
-    </div>
-</section>
+{% block title %}KaamSathi | Home Services{% endblock %}
 
-<div class="container my-5">
-    <div class="row text-center g-4">
-        <div class="col-md-4">
-            <div class="p-4 bg-white shadow-sm rounded">
-                <i class="fa-solid fa-broom fs-1 text-primary mb-3"></i>
-                <h4>Home Cleaning</h4>
-                <img src="{% static 'images/home_cleaning.png' %}" alt="Home Cleaning" class="img-fluid rounded mt-3">
+{% block content %}
+<main class="ks-home">
+    <section class="ks-home-hero">
+        <div class="ks-home-container ks-home-hero-grid">
+            <div class="ks-home-copy">
+                <p class="ks-home-eyebrow">A better way to find help at home</p>
+                <h1>Home services, made easier.</h1>
+                <p class="ks-home-lead">
+                    Find cleaning, repairs, and beauty services for your home, or join as a provider.
+                </p>
+                {% if not user.is_authenticated or user.role == "CUSTOMER" or user.role == "SERVICER" %}
+                <div class="ks-home-actions">
+                    {% if user.is_authenticated %}
+                        {% if user.role == "CUSTOMER" %}
+                            <a class="ks-home-button ks-home-button-primary" href="/customers/dashboard/">Go to customer dashboard</a>
+                        {% elif user.role == "SERVICER" %}
+                            <a class="ks-home-button ks-home-button-primary" href="/servicers/dashboard/">Go to provider dashboard</a>
+                        {% endif %}
+                    {% else %}
+                        <a class="ks-home-button ks-home-button-primary" href="/users/login/">Find a service</a>
+                        <a class="ks-home-button ks-home-button-secondary" href="/users/register/">Become a provider</a>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+            <div class="ks-home-visual">
+                <img src="{% static 'images/home_cleaning.png' %}" alt="A service professional cleaning a bright home">
             </div>
         </div>
-        <div class="col-md-4">
-            <div class="p-4 bg-white shadow-sm rounded">
-                <i class="fa-solid fa-wrench fs-1 text-primary mb-3"></i>
-                <h4>Repairs & Plumbing</h4>
-                <img src="{% static 'images/repairs_plumbing.png' %}" alt="Repairs & Plumbing" class="img-fluid rounded mt-3">
+    </section>
+
+    <section class="ks-home-services" aria-labelledby="ks-home-services-title">
+        <div class="ks-home-container">
+            <div class="ks-home-section-heading">
+                <div>
+                    <p class="ks-home-eyebrow">What do you need?</p>
+                    <h2 id="ks-home-services-title">Explore our services</h2>
+                </div>
+            </div>
+            <div class="ks-home-service-grid">
+                <article class="ks-home-service-card">
+                    <img src="{% static 'images/home_cleaning.png' %}" alt="Home cleaning service">
+                    <div class="ks-home-service-copy">
+                        <h3>Home cleaning</h3>
+                        <p>Get help with everyday cleaning and a fresher home.</p>
+                    </div>
+                </article>
+                <article class="ks-home-service-card">
+                    <img src="{% static 'images/repairs_plumbing.png' %}" alt="A professional working on a home repair">
+                    <div class="ks-home-service-copy">
+                        <h3>Repairs &amp; plumbing</h3>
+                        <p>Find help with repairs and plumbing around the house.</p>
+                    </div>
+                </article>
+                <article class="ks-home-service-card">
+                    <img src="{% static 'images/beauty_services.png' %}" alt="Beauty service being provided">
+                    <div class="ks-home-service-copy">
+                        <h3>Beauty services</h3>
+                        <p>Explore beauty services from local providers.</p>
+                    </div>
+                </article>
             </div>
         </div>
-        <div class="col-md-4">
-            <div class="p-4 bg-white shadow-sm rounded">
-                <i class="fa-solid fa-wand-magic-sparkles fs-1 text-primary mb-3"></i>
-                <h4>Beauty Services</h4>
-                <img src="{% static 'images/beauty_services.png' %}" alt="Beauty Services" class="img-fluid rounded mt-3">
+    </section>
+
+    <section class="ks-home-cta" aria-labelledby="ks-home-cta-title">
+        <div class="ks-home-container">
+            <div class="ks-home-cta-panel">
+                <div>
+                    <p class="ks-home-eyebrow">Your next step</p>
+                    <h2 id="ks-home-cta-title">Ready to get started?</h2>
+                    <p>Sign in to find services, or create an account to join KaamSathi.</p>
+                </div>
+                {% if not user.is_authenticated or user.role == "CUSTOMER" or user.role == "SERVICER" %}
+                <div class="ks-home-actions">
+                    {% if user.is_authenticated %}
+                        {% if user.role == "CUSTOMER" %}
+                            <a class="ks-home-button ks-home-button-primary" href="/customers/dashboard/">Customer dashboard</a>
+                        {% elif user.role == "SERVICER" %}
+                            <a class="ks-home-button ks-home-button-primary" href="/servicers/dashboard/">Provider dashboard</a>
+                        {% endif %}
+                    {% else %}
+                        <a class="ks-home-button ks-home-button-primary" href="/users/login/">Log in</a>
+                        <a class="ks-home-button ks-home-button-secondary" href="/users/register/">Create an account</a>
+                    {% endif %}
+                </div>
+                {% endif %}
             </div>
         </div>
-    </div>
-</div>
+    </section>
+</main>
+
+<style>
+    .ks-home {
+        --ks-green: #10483f;
+        --ks-green-dark: #0c3932;
+        --ks-muted: #64736e;
+        --ks-line: #e0e9e4;
+        color: #173c35;
+    }
+
+    .ks-home-container {
+        width: min(1160px, calc(100% - 48px));
+        margin: 0 auto;
+    }
+
+    .ks-home-hero {
+        overflow: hidden;
+        padding: 48px 0 56px;
+        background: linear-gradient(120deg, #f0f6f2 0%, #fbfcfa 58%, #f5f8f6 100%);
+    }
+
+    .ks-home-hero-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, .92fr);
+        align-items: center;
+        gap: 44px;
+    }
+
+    .ks-home-copy {
+        max-width: 570px;
+    }
+
+    .ks-home-eyebrow {
+        margin: 0 0 10px;
+        color: #337466;
+        font-size: .78rem;
+        font-weight: 800;
+        letter-spacing: .13em;
+        text-transform: uppercase;
+    }
+
+    .ks-home h1 {
+        max-width: 620px;
+        margin: 0;
+        color: var(--ks-green);
+        font-size: clamp(2.7rem, 4.7vw, 4.2rem);
+        font-weight: 800;
+        letter-spacing: -.055em;
+        line-height: 1.04;
+    }
+
+    .ks-home-lead {
+        max-width: 520px;
+        margin: 17px 0 22px;
+        color: var(--ks-muted);
+        font-size: 1.05rem;
+        line-height: 1.6;
+    }
+
+    .ks-home-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .ks-home-button {
+        display: inline-flex;
+        min-height: 50px;
+        align-items: center;
+        justify-content: center;
+        padding: 12px 21px;
+        border: 2px solid var(--ks-green);
+        border-radius: 10px;
+        font-size: .98rem;
+        font-weight: 700;
+        text-align: center;
+        text-decoration: none;
+        transition: background-color .18s ease, color .18s ease, transform .18s ease;
+    }
+
+    .ks-home-button:hover {
+        transform: translateY(-2px);
+        text-decoration: none;
+    }
+
+    .ks-home-button:focus-visible {
+        outline: 3px solid #e5a33b;
+        outline-offset: 3px;
+    }
+
+    .ks-home-button-primary {
+        background: var(--ks-green);
+        color: #fff;
+    }
+
+    .ks-home-button-primary:hover {
+        background: var(--ks-green-dark);
+        color: #fff;
+    }
+
+    .ks-home-button-secondary {
+        background: transparent;
+        color: var(--ks-green);
+    }
+
+    .ks-home-button-secondary:hover {
+        background: #e7f0eb;
+        color: var(--ks-green);
+    }
+
+    .ks-home-visual {
+        position: relative;
+        padding-left: 20px;
+    }
+
+    .ks-home-visual::before {
+        position: absolute;
+        z-index: 0;
+        top: -20px;
+        right: -18px;
+        width: 130px;
+        height: 130px;
+        border: 2px solid #d7e7dd;
+        border-radius: 50%;
+        content: "";
+    }
+
+    .ks-home-visual > img {
+        position: relative;
+        z-index: 1;
+        display: block;
+        width: 100%;
+        height: clamp(320px, 34vw, 420px);
+        border-radius: 24px;
+        object-fit: cover;
+        box-shadow: 0 22px 56px rgb(22 57 47 / 15%);
+    }
+
+    .ks-home-services {
+        padding: 58px 0 62px;
+        background: #fff;
+    }
+
+    .ks-home-section-heading {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 30px;
+        margin-bottom: 22px;
+    }
+
+    .ks-home-section-heading .ks-home-eyebrow {
+        margin-bottom: 9px;
+    }
+
+    .ks-home h2 {
+        margin: 0;
+        color: var(--ks-green);
+        font-size: clamp(1.9rem, 3.1vw, 2.65rem);
+        font-weight: 800;
+        letter-spacing: -.035em;
+        line-height: 1.15;
+    }
+
+    .ks-home-section-heading > p {
+        max-width: 360px;
+        margin: 0 0 3px;
+        color: var(--ks-muted);
+        line-height: 1.65;
+    }
+
+    .ks-home-service-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 22px;
+    }
+
+    .ks-home-service-card {
+        overflow: hidden;
+        border: 1px solid var(--ks-line);
+        border-radius: 16px;
+        background: #fff;
+        box-shadow: 0 8px 26px rgb(20 55 44 / 5%);
+        transition: transform .18s ease, box-shadow .18s ease;
+    }
+
+    .ks-home-service-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 14px 32px rgb(20 55 44 / 10%);
+    }
+
+    .ks-home-service-card img {
+        display: block;
+        width: 100%;
+        height: 205px;
+        object-fit: cover;
+    }
+
+    .ks-home-service-copy {
+        padding: 17px 18px 19px;
+    }
+
+    .ks-home-service-copy h3 {
+        margin: 0;
+        color: var(--ks-green);
+        font-size: 1.17rem;
+        font-weight: 750;
+    }
+
+    .ks-home-service-copy p {
+        margin: 8px 0 0;
+        color: var(--ks-muted);
+        font-size: .94rem;
+        line-height: 1.55;
+    }
+
+    .ks-home-cta {
+        padding: 46px 0;
+        background: #f3f7f4;
+    }
+
+    .ks-home-cta-panel {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 30px;
+        padding: 28px 32px;
+        border: 1px solid var(--ks-line);
+        border-radius: 18px;
+        background: #fff;
+        box-shadow: 0 12px 32px rgb(20 55 44 / 6%);
+    }
+
+    .ks-home-cta-panel .ks-home-eyebrow {
+        margin-bottom: 8px;
+    }
+
+    .ks-home-cta-panel h2 {
+        font-size: clamp(1.7rem, 3vw, 2.2rem);
+    }
+
+    .ks-home-cta-panel p:last-child {
+        margin: 10px 0 0;
+        color: var(--ks-muted);
+        line-height: 1.6;
+    }
+
+    @media (max-width: 900px) {
+        .ks-home-hero-grid {
+            grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+            gap: 26px;
+        }
+
+        .ks-home-button {
+            min-height: 46px;
+            padding: 10px 12px;
+            font-size: .88rem;
+        }
+
+        .ks-home-service-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .ks-home-service-card img {
+            height: 180px;
+        }
+
+        .ks-home-section-heading {
+            align-items: start;
+            flex-direction: column;
+            gap: 8px;
+        }
+    }
+
+    @media (max-width: 680px) {
+        .ks-home-container {
+            width: min(100% - 32px, 520px);
+        }
+
+        .ks-home-hero {
+            padding: 32px 0 40px;
+        }
+
+        .ks-home-hero-grid {
+            grid-template-columns: 1fr;
+            gap: 26px;
+        }
+
+        .ks-home h1 {
+            font-size: clamp(2.4rem, 11vw, 3rem);
+        }
+
+        .ks-home-lead {
+            margin: 13px 0 18px;
+            font-size: .98rem;
+        }
+
+        .ks-home-actions {
+            gap: 8px;
+        }
+
+        .ks-home-actions .ks-home-button {
+            flex: 1 1 0;
+            min-height: 46px;
+            padding: 9px 10px;
+            font-size: .86rem;
+        }
+
+        .ks-home-visual {
+            padding-left: 10px;
+        }
+
+        .ks-home-visual > img {
+            height: 240px;
+            border-radius: 18px;
+        }
+
+        .ks-home-services {
+            padding: 42px 0 48px;
+        }
+
+        .ks-home-service-grid {
+            grid-template-columns: 1fr;
+            gap: 14px;
+        }
+
+        .ks-home-service-card img {
+            height: 165px;
+        }
+
+        .ks-home-cta {
+            padding: 36px 0;
+        }
+
+        .ks-home-cta-panel {
+            align-items: stretch;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .ks-home-cta-panel {
+            padding: 22px 18px;
+        }
+    }
+</style>
 {% endblock %}

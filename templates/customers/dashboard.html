@@ -2,6 +2,7 @@
 {% extends "base.html" %}
 
 {% block content %}
+{% include "includes/map_assets.html" %}
 
 <style>
     :root {
@@ -45,7 +46,8 @@
         margin-right: 8px;
     }
 
-    .tm-nav a {
+    .tm-nav a,
+    .tm-nav button {
         display: flex;
         align-items: center;
         gap: 13px;
@@ -57,8 +59,19 @@
         transition: .2s;
     }
 
+    .tm-nav button {
+        width: 100%;
+        border: 0;
+        background: transparent;
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+    }
+
     .tm-nav a:hover,
-    .tm-nav a.active {
+    .tm-nav a.active,
+    .tm-nav button:hover,
+    .tm-nav button.active {
         background: #2b4770;
         color: white;
     }
@@ -85,16 +98,6 @@
         color: var(--tm-navy);
         font-weight: 800;
         margin: 0;
-    }
-
-    .tm-profile-btn {
-        border: 1px solid #dce4ef;
-        background: white;
-        color: var(--tm-navy);
-        border-radius: 10px;
-        padding: 10px 16px;
-        text-decoration: none;
-        font-weight: 600;
     }
 
     .tm-hero {
@@ -305,7 +308,8 @@
             gap: 5px;
         }
 
-        .tm-nav a {
+        .tm-nav a,
+        .tm-nav button {
             white-space: nowrap;
             margin: 0;
             padding: 10px 12px;
@@ -345,13 +349,11 @@
     .tm-sidebar { background: var(--tm-green-dark); padding-top: 30px; }
     .tm-brand { letter-spacing: -.4px; }
     .tm-brand i { color: var(--tm-saffron); }
-    .tm-nav a { border-radius: 11px; transition: background .2s ease, transform .2s ease; }
-    .tm-nav a:hover, .tm-nav a.active { background: rgba(255,255,255,.13); }
-    .tm-nav a:hover { transform: translateX(2px); }
+    .tm-nav a, .tm-nav button { border-radius: 11px; transition: background .2s ease, transform .2s ease; }
+    .tm-nav a:hover, .tm-nav a.active, .tm-nav button:hover, .tm-nav button.active { background: rgba(255,255,255,.13); }
+    .tm-nav a:hover, .tm-nav button:hover { transform: translateX(2px); }
     .tm-main { padding: 30px clamp(20px, 3vw, 42px); max-width: 1640px; margin: 0 auto; }
     .tm-topbar h2 { color: var(--tm-green-dark); letter-spacing: -.5px; }
-    .tm-profile-btn { border-color: var(--tm-border); color: var(--tm-navy); border-radius: 12px; transition: .2s ease; }
-    .tm-profile-btn:hover { border-color: var(--tm-blue); color: var(--tm-green-dark); background: #f0f8f5; }
     .tm-hero {
         min-height: 245px;
         border-radius: 22px;
@@ -393,13 +395,6 @@
     .tm-search-wrap > i { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--tm-blue); pointer-events: none; }
     .tm-search-wrap .tm-search { padding-left: 44px; }
     .tm-footer-note { background: #edf6f2; border: 1px solid #deebe5; border-radius: 15px; color: var(--tm-green-dark); }
-    .tm-payment-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 12px 0 16px; }
-    .tm-payment-option { display: flex; min-width: 0; align-items: flex-start; gap: 9px; padding: 12px; border: 1px solid var(--tm-border); border-radius: 10px; background: #fff; cursor: pointer; }
-    .tm-payment-option input { flex: 0 0 auto; margin-top: 3px; accent-color: var(--tm-navy); }
-    .tm-payment-option span { display: grid; gap: 3px; }
-    .tm-payment-option strong { color: var(--tm-green-dark); font-size: 13px; }
-    .tm-payment-option small { color: var(--tm-muted); font-size: 11px; line-height: 1.4; }
-    .tm-payment-option:focus-within { outline: 3px solid rgba(231,168,62,.55); outline-offset: 2px; }
     .tm-main .btn-primary, .tm-main .btn-success { background-color: var(--tm-navy); border-color: var(--tm-navy); }
     .tm-main .btn-primary:hover, .tm-main .btn-primary:focus, .tm-main .btn-success:hover { background-color: var(--tm-green-dark); border-color: var(--tm-green-dark); }
     .tm-main .btn-outline-success { color: var(--tm-navy); border-color: #77a99b; }
@@ -410,7 +405,7 @@
         .tm-sidebar { width: 100%; padding: 13px 18px; }
         .tm-brand { margin-bottom: 11px; font-size: 22px; }
         .tm-nav { display: flex; overflow-x: auto; gap: 6px; padding-bottom: 3px; scrollbar-width: thin; }
-        .tm-nav a { white-space: nowrap; margin: 0; padding: 10px 12px; font-size: 14px; }
+        .tm-nav a, .tm-nav button { width: auto; white-space: nowrap; margin: 0; padding: 10px 12px; font-size: 14px; }
         .tm-main { padding: 24px; }
     }
 
@@ -430,68 +425,78 @@
         .tm-booking { padding: 15px; }
         .tm-booking .d-flex.gap-2 > form { flex: 1 1 100%; }
         .tm-booking .d-flex.gap-2 > form .btn { width: 100%; }
-        .tm-payment-options { grid-template-columns: 1fr; }
         .tm-photo { width: 88px; height: 75px; }
         .tm-service-card { padding: 18px; }
         .tm-service-card p { min-height: auto; }
         .tm-service-card .btn { min-height: 44px; }
         .tm-search { min-height: 48px; }
-        .tm-nav a { padding: 9px 10px; font-size: 13px; }
-        .tm-nav a:focus-visible, .tm-filter:focus-visible, .tm-main .btn:focus-visible { outline: 3px solid rgba(231,168,62,.75); outline-offset: 2px; }
+        .tm-nav a, .tm-nav button { padding: 9px 10px; font-size: 13px; }
+        .tm-nav a:focus-visible, .tm-nav button:focus-visible, .tm-filter:focus-visible, .tm-main .btn:focus-visible { outline: 3px solid rgba(231,168,62,.75); outline-offset: 2px; }
     }
 </style>
 
-<div class="tm-layout">
+<div class="tm-layout customer-theme">
 
     <!-- Sidebar -->
     <aside class="tm-sidebar">
         <div class="tm-brand">
-            <i class="bi bi-tools"></i>KaamSathi
+            <span class="tm-brand-wordmark" aria-label="KaamSathi">
+                <span>K</span><span>a</span><span>a</span><span>m</span><span>S</span><span>a</span><span>t</span><span>h</span><span>i</span>
+            </span>
         </div>
 
-        <nav class="tm-nav">
-            <a href="#overview" class="active">
+        <nav class="tm-nav" aria-label="Customer dashboard sections">
+            <button type="button" class="tm-dashboard-tab active" data-dashboard-tab="dashboard" aria-controls="dashboard-panel" aria-current="page">
                 <i class="bi bi-grid"></i> Dashboard
-            </a>
+            </button>
 
-            <a href="#bookings">
+            {% if preview_mode %}
+                <a href="{% url 'admin_customer_profile_preview' %}">
+                    <i class="bi bi-person-circle"></i> My Profile
+                </a>
+            {% else %}
+                <a href="{% url 'customer_profile' %}">
+                    <i class="bi bi-person-circle"></i> My Profile
+                </a>
+            {% endif %}
+
+            <button type="button" class="tm-dashboard-tab" data-dashboard-tab="bookings" aria-controls="bookings" aria-current="false">
                 <i class="bi bi-calendar-check"></i> My Bookings
-            </a>
+            </button>
 
-            <a href="#services">
+            <button type="button" class="tm-dashboard-tab" data-dashboard-tab="services" aria-controls="services" aria-current="false">
                 <i class="bi bi-tools"></i> Find Services
-            </a>
-
-            <a href="{% url 'customer_profile' %}">
-                <i class="bi bi-person-circle"></i> My Profile
-            </a>
+            </button>
         </nav>
     </aside>
 
     <!-- Main Dashboard -->
     <main class="tm-main">
+        {% if preview_mode %}
+            <div class="alert alert-info" role="status">
+                Customer portal preview — sample content only; actions are disabled.
+            </div>
+        {% endif %}
 
+        <div id="dashboard-panel" data-dashboard-view="dashboard">
         <div class="tm-topbar">
             <div>
                 <span class="small text-uppercase fw-bold" style="color:#168477;letter-spacing:.08em;">Your home, taken care of</span>
-                <h2>Customer Dashboard</h2>
-                <small class="text-muted">Manage your services and bookings in one place.</small>
+                <h2>{{ greeting_name|title }}'s Dashboard</h2>
+                <small class="text-muted">Welcome back, {{ greeting_name|title }}! Here's an overview of your activity and account.</small>
             </div>
 
-            <a href="{% url 'customer_profile' %}" class="tm-profile-btn">
-                <i class="bi bi-person-circle me-2"></i>My Profile
-            </a>
         </div>
 
         <!-- Welcome Banner -->
         <section class="tm-hero" id="overview">
             <div>
-                <span class="small text-uppercase fw-bold text-warning" style="letter-spacing:.08em;">Welcome to KaamSathi</span>
-                <h2 class="mt-2">Hello, {{ request.user.first_name|default:request.user.username }}!</h2>
+                <span class="small text-uppercase fw-bold text-warning" style="letter-spacing:.08em;">Your home services</span>
+                <h2 class="mt-2">Trusted help for your home</h2>
                 <p>
                     Find trusted local professionals, book home services, and keep every appointment organised.
                 </p>
-                <a href="#services" class="btn btn-warning fw-bold mt-2 px-4 py-2">
+                <a href="#services" class="btn btn-warning fw-bold mt-2 px-4 py-2" data-dashboard-tab-target="services">
                     <i class="bi bi-search me-2"></i>Find a Service
                 </a>
             </div>
@@ -546,8 +551,36 @@
             </div>
         </section>
 
+        <section class="tm-panel mb-4" aria-labelledby="booking-activity-heading">
+            <h4 id="booking-activity-heading" class="tm-section-title">Booking activity</h4>
+            {% if booking_statuses %}
+                <ul class="list-unstyled mb-0">
+                    {% for status in booking_statuses %}
+                        <li class="mb-3">
+                            <div class="d-flex justify-content-between small mb-1">
+                                <span>{{ status.label }}</span>
+                                <strong>{{ status.count }}</strong>
+                            </div>
+                            <div class="progress" aria-label="{{ status.label }} bookings">
+                                <div class="progress-bar" role="progressbar" aria-valuenow="{{ status.percentage }}" aria-valuemin="0" aria-valuemax="100" style="width: {{ status.percentage }}%; background:#145B50;"></div>
+                            </div>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="text-muted mb-0">Your booking activity will appear here after you book a service.</p>
+            {% endif %}
+        </section>
+
+        <div class="tm-footer-note">
+            <i class="bi bi-shield-check fs-4 me-2"></i>
+            <strong>KaamSathi Promise:</strong>
+            Find services, compare professionals, and manage your bookings in one place.
+        </div>
+        </div>
+
         <!-- Booking History -->
-        <section class="tm-panel mb-4" id="bookings">
+        <section class="tm-panel mb-4" id="bookings" data-dashboard-view="bookings" hidden>
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
                 <div>
                     <h4 class="tm-section-title mb-1">Recent Bookings</h4>
@@ -570,7 +603,7 @@
 
                 {% for booking in history %}
 
-                <div class="tm-booking booking-item" data-status="{{ booking.status }}">
+                <div id="booking-{{ booking.id }}" class="tm-booking booking-item" data-status="{{ booking.status }}">
 
                     <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
                         <div>
@@ -609,7 +642,7 @@
                                 <i class="bi bi-person"></i>
                                 <strong>Provider:</strong>
                                 {% if booking.servicer %}
-                                    {{ booking.servicer.username }}
+                                    {{ booking.servicer.get_full_name|default:booking.servicer.username }}
                                 {% else %}
                                     Not assigned yet
                                 {% endif %}
@@ -637,6 +670,7 @@
                                 <i class="bi bi-geo-alt-fill"></i>
                                 <strong>Address:</strong> {{ booking.address }}
                             </p>
+                            {% if booking.service_pin %}{% include "includes/service_pin.html" with pin=booking.service_pin %}{% endif %}
 
                         </div>
 
@@ -671,7 +705,7 @@
                     {% endif %}
 
                     {% if booking.status == 'QUOTED' %}
-                        <div class="mt-3 p-3 rounded" style="background:#edf5ff;">
+                        <div class="mt-3 p-3 rounded tm-quote-panel">
                             <h5 class="fw-bold text-primary">
                                 <i class="bi bi-file-earmark-text me-2"></i>
                                 Provider's Quotation
@@ -683,26 +717,8 @@
 
                             <form method="POST" action="{% url 'accept_quote' booking.id %}">
                                 {% csrf_token %}
-                                <fieldset class="border-0 p-0 m-0" aria-describedby="payment-choice-help-{{ booking.id }}">
-                                    <legend class="fs-6 fw-bold text-dark mb-1">Choose a payment method</legend>
-                                    <p id="payment-choice-help-{{ booking.id }}" class="text-muted small mb-2">The amount is based on the provider's saved quotation.</p>
-                                    <div class="tm-payment-options">
-                                        <label class="tm-payment-option">
-                                            <input type="radio" name="payment_method" value="ESEWA" required>
-                                            <span><strong>eSewa</strong><small>Online payment (sandbox)</small></span>
-                                        </label>
-                                        <label class="tm-payment-option">
-                                            <input type="radio" name="payment_method" value="CASH" required>
-                                            <span><strong>Cash on Delivery (COD)</strong><small>Pay the provider after service completion</small></span>
-                                        </label>
-                                    </div>
-                                </fieldset>
-                                <div class="d-flex gap-2 flex-wrap">
-                                    <button class="btn btn-success" type="submit">
-                                        <i class="bi bi-check-circle me-1"></i>
-                                        Continue with selected method
-                                    </button>
-                                </div>
+                                <p>Pay after the provider completes the service.</p>
+                                <button type="submit" class="btn btn-success">Accept Quotation</button>
                             </form>
 
                             <div class="d-flex gap-2 flex-wrap mt-2">
@@ -722,20 +738,19 @@
                             <i class="bi bi-check-circle me-1"></i>
                             Accepted quotation: Rs. {{ booking.quote_amount }}
                         </p>
-                        {% for payment in booking.payments.all %}
-                            {% if payment.method == 'CASH' %}
-                                <p class="text-muted small">
-                                    COD amount: Rs. {{ payment.amount }} ·
-                                    {% if payment.status == 'COMPLETED' %}
-                                        Paid — cash received by the provider.
-                                    {% elif booking.status == 'COMPLETED' %}
-                                        Unpaid — cash is due to the provider.
-                                    {% else %}
-                                        Unpaid — payable after service completion.
-                                    {% endif %}
-                                </p>
+                        {% with payment=booking.current_payment %}
+                            {% if payment.status == 'COMPLETED' %}
+                                <p class="text-success">Paid · NPR {{ payment.amount }} · {{ payment.get_method_display }}</p>
+                                {% if booking.status == 'COMPLETED' %}
+                                    <a class="btn btn-outline-success" href="{% url 'booking_bill' booking.id %}">View bill KS-{{ payment.id }}</a>
+                                {% endif %}
+                            {% elif booking.status == 'ACCEPTED' %}
+                                <p>Pay in cash after the service is completed.</p>
+                            {% elif booking.quote_amount %}
+                                <p>Review your bill before confirming cash payment.</p>
+                                <a class="btn btn-success" href="{% url 'booking_bill' booking.id %}">Paid by cash · Review bill</a>
                             {% endif %}
-                        {% endfor %}
+                        {% endwith %}
                     {% endif %}
 
                     {% if booking.status == 'PENDING' or booking.status == 'QUOTED' or booking.status == 'ACCEPTED' %}
@@ -826,7 +841,7 @@
         </section>
 
         <!-- Find Services -->
-        <section id="services" class="mb-4">
+        <section id="services" class="mb-4" data-dashboard-view="services" hidden>
 
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
                 <div>
@@ -878,15 +893,16 @@
                         <h5>{{ service.name }}</h5>
                         <p>{{ service.description }}</p>
 
-                        <a href="{% url 'provider_list' service.id %}"
-                           class="btn btn-primary w-100">
-                            <i class="bi bi-people me-1"></i>Choose Provider
-                        </a>
-
-                        <a href="{% url 'open_request_form' service.id %}"
-                           class="btn btn-outline-success w-100 mt-2">
-                            <i class="bi bi-megaphone me-1"></i>Post Open Request
-                        </a>
+                        {% if preview_mode %}
+                            <button type="button" class="btn btn-primary w-100" disabled>
+                                <i class="bi bi-people me-1"></i>Choose Provider
+                            </button>
+                        {% else %}
+                            <a href="{% url 'provider_list' service.id %}"
+                               class="btn btn-primary w-100">
+                                <i class="bi bi-people me-1"></i>Choose Provider
+                            </a>
+                        {% endif %}
 
                     </div>
                 </div>
@@ -899,18 +915,46 @@
             </div>
         </section>
 
-        <div class="tm-footer-note">
-            <i class="bi bi-shield-check fs-4 me-2"></i>
-            <strong>KaamSathi Promise:</strong>
-            Find services, compare professionals, and manage your bookings in one place.
-        </div>
-
     </main>
 </div>
 
 <!-- Booking Filters and Service Search -->
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+
+    const dashboardTabs = document.querySelectorAll('[data-dashboard-tab]');
+    const dashboardViews = document.querySelectorAll('[data-dashboard-view]');
+    const dashboardNavigation = document.querySelectorAll(
+        '[data-dashboard-tab], [data-dashboard-tab-target]'
+    );
+
+    dashboardNavigation.forEach(function (control) {
+        control.addEventListener('click', function (event) {
+            event.preventDefault();
+            const selectedView = this.dataset.dashboardTab || this.dataset.dashboardTabTarget;
+
+            dashboardViews.forEach(function (view) {
+                view.hidden = view.dataset.dashboardView !== selectedView;
+            });
+
+            dashboardTabs.forEach(function (item) {
+                const isActive = item.dataset.dashboardTab === selectedView;
+                item.classList.toggle('active', isActive);
+                item.setAttribute('aria-current', isActive ? 'page' : 'false');
+            });
+        });
+    });
+
+    function showLinkedBooking() {
+        const target = document.getElementById(location.hash.slice(1));
+        if (location.hash === '#bookings' || target?.classList.contains('booking-item')) {
+            document.querySelector('[data-dashboard-tab="bookings"]').click();
+            document.querySelector('[data-filter="all"]')?.click();
+            target?.scrollIntoView({block: 'center'});
+        }
+    }
+    window.addEventListener('hashchange', showLinkedBooking);
+    showLinkedBooking();
 
     // Booking status filters
     const filterButtons = document.querySelectorAll('.tm-filter');

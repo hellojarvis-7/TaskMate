@@ -1,0 +1,49 @@
+{% include "includes/map_assets.html" %}
+<section class="ks-location mb-4" data-picker="{{ mode }}" data-save="{% url 'save_customer_location' %}">
+    {% if mode == 'browse' %}
+        {% csrf_token %}
+        <h5>{% if customer_display_user %}Search location{% else %}Find nearby providers{% endif %}</h5>
+        {% if location.point %}
+            <p>{% if location.saved %}Saved{% else %}Temporary{% endif %} search location · {{ location.source|default:"Pin" }}
+                {% if location.updated %} · {{ location.updated }}{% endif %}
+                {% if location.accuracy %} · GPS accuracy ±{{ location.accuracy|floatformat:0 }} m{% endif %}
+            </p>
+        {% else %}
+            <p>Choose your location to see distances and sort by proximity. Your address alone does not set a pin.</p>
+        {% endif %}
+        <p class="small">GPS updates distances immediately. For manual selection, tap the map and confirm your pin.</p>
+        <label class="mb-2"><input type="checkbox" data-remember> Save my next location to my profile instead of using it for one hour</label>
+    {% elif mode == 'booking' %}
+        <h5>Service location</h5>
+        <p>Your written address is shared after you accept a quote. Adding a pin is optional.</p>
+    {% else %}
+        <input type="hidden" name="pin_unchanged" value="1">
+        <p>Set your service base. Customers see an approximate pin, rounded to three decimal places.</p>
+    {% endif %}
+    <div class="d-flex flex-wrap gap-2 mb-2">
+        <button type="button" class="btn btn-success" data-gps>Use My Current Location</button>
+        {% if mode == 'booking' and location.point %}
+            <button type="button" class="btn btn-outline-success" data-reuse>Use search location</button>
+        {% endif %}
+        {% if mode == 'browse' %}
+            <button type="button" class="btn btn-outline-success" data-apply disabled>Use selected pin</button>
+            {% if location.point %}<button type="button" class="btn btn-link" data-clear>Clear temporary and saved pins</button>{% endif %}
+        {% endif %}
+    </div>
+    <div class="small mb-2" role="status" data-status>Tap the map or drag your pin to adjust it.</div>
+    <div class="ks-map" aria-label="Interactive location map"></div>
+    <small class="d-block text-muted" data-map-error></small>
+    {% if mode == 'browse' %}
+        <div class="small mt-2"><span class="ks-dot"></span> Search location &nbsp; <span class="ks-dot provider"></span> Provider service area · Approximate straight-line distances</div>
+    {% else %}
+        <input type="hidden" name="latitude"><input type="hidden" name="longitude">
+        <input type="hidden" name="source" value="manual"><input type="hidden" name="accuracy">
+    {% endif %}
+    {% if mode == 'booking' %}
+        <label class="mt-2"><input type="checkbox" name="share_booking_location">
+            Share the approximate distance for a quote and my exact pin with this provider while the booking is accepted.</label>
+    {% endif %}
+    {{ location.point|json_script:"search-origin" }}
+    {{ markers|json_script:"service-markers" }}
+    {{ service_pin|json_script:"service-base" }}
+</section>

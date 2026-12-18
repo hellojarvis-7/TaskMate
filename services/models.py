@@ -23,6 +23,7 @@ class ServiceListing(models.Model):
     name = models.CharField(max_length=150)
     description = models.TextField()
     is_active = models.BooleanField(default=True)
+    is_provider_submitted = models.BooleanField(default=False, editable=False)
 
     def __str__(self):
         return self.name

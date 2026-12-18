@@ -1,0 +1,61 @@
+{% extends "admin/change_list.html" %}
+{% load i18n admin_urls %}
+
+{% block extrastyle %}
+    {{ block.super }}
+    <style>
+        .ks-service-admin {
+            --ks-green: #145B50;
+            --ks-green-dark: #10483F;
+            --ks-muted: #647570;
+            --ks-border: #DCE7E3;
+            color: #344840;
+        }
+        .ks-service-admin-header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 20px; }
+        .ks-service-admin-header h1 { margin: 0; color: var(--ks-green-dark); font-size: clamp(24px, 3vw, 31px); font-weight: 750; }
+        .ks-service-admin-header p { max-width: 700px; margin: 7px 0 0; color: var(--ks-muted); font-size: 13px; line-height: 1.55; }
+        .ks-service-admin-add { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 9px 15px; border-radius: 8px; color: #fff !important; background: var(--ks-green); font-size: 13px; font-weight: 700; text-decoration: none; }
+        .ks-service-admin-add:hover { background: var(--ks-green-dark); }
+        .ks-service-admin-add:focus-visible { outline: 3px solid #E5A33B; outline-offset: 2px; }
+        .ks-service-admin #changelist { overflow: hidden; border: 1px solid var(--ks-border); border-radius: 12px; background: #fff; box-shadow: 0 3px 12px rgba(20,62,53,.04); }
+        .ks-service-admin #changelist .results { overflow-x: auto; }
+        .ks-service-admin #changelist table { width: 100%; }
+        .ks-service-admin #changelist table thead th { color: var(--ks-green-dark); background: #F1F7F4; }
+        .ks-service-admin #changelist table tbody tr:nth-child(even) { background: #F8FBF9; }
+        .ks-service-admin #changelist table tbody tr:hover { background: #EDF6F2; }
+        .ks-service-admin #changelist table a { color: var(--ks-green); font-weight: 650; }
+        .ks-service-admin #changelist .paginator,
+        .ks-service-admin #changelist .actions { color: var(--ks-muted); }
+        .ks-service-admin .ks-service-source { display: inline-flex; padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+        .ks-service-admin .ks-service-source-catalogue { color: #176147; background: #E8F4EE; }
+        .ks-service-admin .ks-service-source-provider { color: #775312; background: #FFF4D8; }
+        .ks-service-admin #changelist-filter { border-left: 1px solid var(--ks-border); background: #F8FBF9; }
+        .ks-service-admin #changelist-filter h2 { color: var(--ks-green-dark); background: #EAF3EF; }
+        .ks-service-admin #changelist-filter a { color: var(--ks-green); }
+        .ks-service-admin #changelist-search input[type="text"],
+        .ks-service-admin #changelist-search input[type="search"] { min-height: 38px; border: 1px solid var(--ks-border); border-radius: 7px; color: #263833; background: #fff; }
+        .ks-service-admin #changelist-search input[type="submit"] { min-height: 38px; padding: 7px 13px; border: 0; border-radius: 7px; color: #fff; background: var(--ks-green); font-weight: 700; cursor: pointer; }
+        .ks-service-admin :is(a, button, input, select):focus-visible { outline: 3px solid #E5A33B; outline-offset: 2px; }
+        @media (max-width: 640px) {
+            .ks-service-admin-header { align-items: stretch; }
+            .ks-service-admin-add { align-self: flex-start; }
+        }
+    </style>
+{% endblock %}
+
+{% block object-tools %}{% endblock %}
+
+{% block content %}
+    <div class="ks-service-admin">
+        <header class="ks-service-admin-header">
+            <div>
+                <h1>{% if cl.opts.model_name == "category" %}Service categories{% else %}Service catalogue{% endif %}</h1>
+                <p>{% if cl.opts.model_name == "category" %}Organize the services customers can browse. Add clear names and descriptions to keep the marketplace easy to navigate.{% else %}Manage marketplace services and their availability. Provider-submitted services become active through the application document review process.{% endif %}</p>
+            </div>
+            {% if has_add_permission %}
+                <a class="ks-service-admin-add" href="{% url cl.opts|admin_urlname:'add' %}">{% if cl.opts.model_name == "category" %}Add category{% else %}Add service{% endif %}</a>
+            {% endif %}
+        </header>
+        {{ block.super }}
+    </div>
+{% endblock %}

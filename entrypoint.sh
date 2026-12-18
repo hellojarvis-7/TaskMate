@@ -5,7 +5,7 @@ echo "Booting KaamSathi Application..."
 
 # Apply database migrations
 echo "Make migrations"
-python manage.py makemigrations users services customers servicers chatbot
+python manage.py makemigrations users services customers servicers
 echo "Apply database migrations"
 python manage.py migrate
 

@@ -1,24 +1,36 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
-from django.db.models import Avg
+from django.db.models import Q
 from .models import User
-from customers.models import Review
 
 class CustomUserAdmin(UserAdmin):
     model = User
-    list_display = ['username', 'email', 'role', 'average_rating', 'is_approved', 'is_blocked', 'is_staff']
-    list_filter = ['role', 'is_approved', 'is_blocked']
+    list_display = (
+        'username',
+        'email',
+        'role',
+        'is_active',
+        'is_blocked',
+        'is_staff',
+    )
+    list_filter = ('role', 'is_active', 'is_blocked', 'is_staff')
+    search_fields = ('username', 'email', 'phone_number')
+    ordering = ('username',)
     fieldsets = UserAdmin.fieldsets + (
-        ('KaamSathi Info', {'fields': ('role', 'is_approved', 'is_blocked', 'phone_number')}),
+        ('KaamSathi Info', {
+            'fields': (
+                'role',
+                'is_blocked',
+                'phone_number',
+                'location_address',
+                'profile_picture',
+            ),
+        }),
     )
 
-    def average_rating(self, obj):
-        if obj.role == 'SERVICER':
-            avg = Review.objects.filter(service_request__servicer=obj).aggregate(Avg('rating'))['rating__avg']
-            if avg is not None:
-                return round(avg, 2)
-            return "No Ratings"
-        return "-"
-    average_rating.short_description = 'Avg Rating'
+    def get_queryset(self, request):
+        return super().get_queryset(request).exclude(
+            Q(role='ADMIN') | Q(is_staff=True) | Q(is_superuser=True)
+        )
 
 admin.site.register(User, CustomUserAdmin)

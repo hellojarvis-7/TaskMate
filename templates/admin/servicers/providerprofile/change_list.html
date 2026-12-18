@@ -1,0 +1,204 @@
+{% extends "admin/change_list.html" %}
+{% load admin_list %}
+
+{% block extrastyle %}
+    {{ block.super }}
+    <style>
+        .ks-provider-applications {
+            --ks-green: #145B50;
+            --ks-green-dark: #10483F;
+            --ks-muted: #647570;
+            --ks-border: #DCE7E3;
+            color: #344840;
+        }
+        .ks-applications-header { margin: 0 0 20px; }
+        .ks-applications-header h1 { margin: 0; color: var(--ks-green-dark); font-size: 30px; font-weight: 750; }
+        .ks-applications-header p { margin: 7px 0 0; color: var(--ks-muted); }
+        .ks-applications-toolbar { display: grid; gap: 14px; margin-bottom: 20px; }
+        .ks-application-filters { display: flex; flex-wrap: wrap; gap: 8px; }
+        .ks-application-filter { padding: 8px 13px; border: 1px solid var(--ks-border); border-radius: 999px; color: var(--ks-green-dark); background: #fff; font-size: 13px; font-weight: 650; text-decoration: none; }
+        .ks-application-filter:hover { border-color: #9BBEB1; background: #F4F8F6; }
+        .ks-application-filter.is-active { border-color: var(--ks-green); color: #fff; background: var(--ks-green); }
+        .ks-application-search { display: flex; flex-wrap: wrap; gap: 8px; }
+        .ks-application-search input { width: min(100%, 380px); padding: 9px 12px; border: 1px solid var(--ks-border); border-radius: 8px; color: #263833; background: #fff; }
+        .ks-application-search button { padding: 9px 15px; border: 0; border-radius: 8px; color: #fff; background: var(--ks-green); font-weight: 700; cursor: pointer; }
+        .ks-application-count { margin: 0 0 12px; color: var(--ks-muted); font-size: 13px; }
+        .ks-application-list { display: grid; gap: 14px; }
+        .ks-application-card { padding: 18px; border: 1px solid var(--ks-border); border-radius: 13px; background: #fff; box-shadow: 0 3px 12px rgba(20, 62, 53, .04); }
+        .ks-application-card-header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; }
+        .ks-application-name { margin: 0; font-size: 18px; font-weight: 750; }
+        .ks-application-name a { color: var(--ks-green-dark); text-decoration: none; }
+        .ks-application-name a:hover { text-decoration: underline; }
+        .ks-application-email { margin: 4px 0 0; color: var(--ks-muted); font-size: 13px; }
+        .ks-application-status { display: inline-flex; padding: 5px 10px; border-radius: 999px; color: #79500B; background: #FFF4D8; font-size: 11px; font-weight: 750; }
+        .ks-application-status.is-approved { color: #176147; background: #E8F4EE; }
+        .ks-application-status.is-rejected { color: #9C2F2F; background: #FCEAEA; }
+        .ks-application-status.is-changes { color: #775312; background: #FFF4D8; }
+        .ks-application-details { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; margin: 17px 0; }
+        .ks-application-detail { min-width: 0; }
+        .ks-application-detail dt { margin-bottom: 3px; color: var(--ks-muted); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+        .ks-application-detail dd { margin: 0; color: #344840; font-size: 13px; overflow-wrap: anywhere; }
+        .ks-application-accept { padding: 9px 15px; border: 0; border-radius: 8px; color: #fff; background: var(--ks-green); font-weight: 700; cursor: pointer; }
+        .ks-application-accept:hover { background: var(--ks-green-dark); }
+        .ks-application-feedback { display: grid; gap: 8px; }
+        .ks-application-feedback label { color: #344840; font-size: 12px; font-weight: 700; }
+        .ks-application-feedback textarea { width: 100%; min-height: 58px; padding: 9px 11px; border: 1px solid var(--ks-border); border-radius: 8px; color: #263833; background: #fff; resize: vertical; }
+        .ks-application-decision-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+        .ks-application-reject,
+        .ks-application-request { padding: 8px 12px; border: 1px solid transparent; border-radius: 8px; color: #fff; font-weight: 700; cursor: pointer; }
+        .ks-application-reject { background: #B42318; }
+        .ks-application-request { border-color: #B8D3C9; color: var(--ks-green-dark); background: #F1F7F4; }
+        .ks-application-reject:hover { background: #912018; }
+        .ks-application-request:hover { background: #E5F0EA; }
+        .ks-application-draft-note { margin: 0; padding: 10px 12px; border-radius: 8px; color: #775312; background: #FFF8E8; font-size: 13px; }
+        .ks-application-empty { padding: 28px 18px; border: 1px dashed #B8CCC4; border-radius: 12px; color: var(--ks-muted); background: #FAFCFB; text-align: center; }
+        .ks-provider-applications button:focus-visible,
+        .ks-provider-applications a:focus-visible,
+        .ks-provider-applications input:focus-visible,
+        .ks-provider-applications textarea:focus-visible { outline: 3px solid #E5A33B; outline-offset: 2px; }
+        @media (max-width: 900px) {
+            .ks-application-details { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 560px) {
+            .ks-applications-header h1 { font-size: 25px; }
+            .ks-application-details { grid-template-columns: 1fr; }
+            .ks-application-card { padding: 15px; }
+        }
+        .ks-review summary { cursor:pointer; font-weight:700; color:var(--ks-green); padding:12px 0; border-top:1px solid var(--ks-border); }
+        .ks-proof { margin:0 0 20px; padding:14px; border:1px solid var(--ks-border); border-radius:10px; }
+        .ks-proof figcaption { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; margin-bottom:12px; }
+        .ks-proof img { display:block; max-width:100%; max-height:65vh; margin:auto; }
+        .ks-proof iframe { width:100%; height:65vh; border:0; }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div id="content-main" class="ks-provider-applications">
+        {% if messages %}
+            <ul class="messagelist">
+                {% for message in messages %}
+                    <li class="{{ message.tags }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        <header class="ks-applications-header">
+            <h1>Provider applications</h1>
+            <p>Review submitted applications, decide whether to approve them, and send clear feedback when changes are needed.</p>
+        </header>
+
+        <div class="ks-applications-toolbar">
+            <nav class="ks-application-filters" aria-label="Filter provider applications">
+                <a class="ks-application-filter{% if request.GET.application_status__exact == 'PENDING' %} is-active{% endif %}"
+                   href="{% url 'admin:servicers_providerprofile_changelist' %}?application_status__exact=PENDING{% if cl.query %}&amp;q={{ cl.query|urlencode }}{% endif %}">Pending</a>
+                <a class="ks-application-filter{% if request.GET.application_status__exact == 'CHANGES' %} is-active{% endif %}"
+                   href="{% url 'admin:servicers_providerprofile_changelist' %}?application_status__exact=CHANGES{% if cl.query %}&amp;q={{ cl.query|urlencode }}{% endif %}">Changes requested</a>
+                <a class="ks-application-filter{% if request.GET.application_status__exact == 'APPROVED' %} is-active{% endif %}"
+                   href="{% url 'admin:servicers_providerprofile_changelist' %}?application_status__exact=APPROVED{% if cl.query %}&amp;q={{ cl.query|urlencode }}{% endif %}">Approved</a>
+                <a class="ks-application-filter{% if request.GET.application_status__exact == 'REJECTED' %} is-active{% endif %}"
+                   href="{% url 'admin:servicers_providerprofile_changelist' %}?application_status__exact=REJECTED{% if cl.query %}&amp;q={{ cl.query|urlencode }}{% endif %}">Rejected</a>
+                <a class="ks-application-filter{% if request.GET.application_status__exact == 'DRAFT' %} is-active{% endif %}"
+                   href="{% url 'admin:servicers_providerprofile_changelist' %}?application_status__exact=DRAFT{% if cl.query %}&amp;q={{ cl.query|urlencode }}{% endif %}">Drafts</a>
+            </nav>
+
+            <form class="ks-application-search" method="get">
+                <input type="search" name="q" value="{{ cl.query }}" placeholder="Search providers" aria-label="Search providers">
+                {% if request.GET.application_status__exact %}
+                    <input type="hidden" name="application_status__exact" value="{{ request.GET.application_status__exact }}">
+                {% endif %}
+                <button type="submit">Search</button>
+            </form>
+        </div>
+
+        <p class="ks-application-count">{{ cl.result_count }} application{{ cl.result_count|pluralize }}</p>
+
+        <div class="ks-application-list">
+            {% for application in cl.result_list %}
+                <article class="ks-application-card">
+                    <div class="ks-application-card-header">
+                        <div>
+                            <h2 class="ks-application-name">
+                                <a href="{% url 'admin:servicers_providerprofile_change' application.pk %}">
+                                    {{ application.user.get_full_name|default:application.user.username }}
+                                </a>
+                            </h2>
+                            <p class="ks-application-email">{{ application.user.email|default:"Email not provided" }}</p>
+                        </div>
+                        <span class="ks-application-status{% if application.application_status == 'APPROVED' %} is-approved{% elif application.application_status == 'REJECTED' %} is-rejected{% elif application.application_status == 'CHANGES' %} is-changes{% endif %}">
+                            {{ application.get_application_status_display }}
+                        </span>
+                    </div>
+
+                    <dl class="ks-application-details">
+                        <div class="ks-application-detail">
+                            <dt>Professional title</dt>
+                            <dd>{{ application.professional_title|default:"Not provided" }}</dd>
+                        </div>
+                        <div class="ks-application-detail">
+                            <dt>Business</dt>
+                            <dd>{{ application.company_name|default:"Not provided" }}</dd>
+                        </div>
+                        <div class="ks-application-detail">
+                            <dt>Location</dt>
+                            <dd>{{ application.city|default:application.service_area|default:"Not provided" }}</dd>
+                        </div>
+                        <div class="ks-application-detail">
+                            <dt>Services</dt>
+                            <dd>{% for service in application.offered_services.all %}{{ service.name }}{% if not forloop.last %}, {% endif %}{% empty %}None selected{% endfor %}</dd>
+                        </div>
+                        <div class="ks-application-detail">
+                            <dt>Submitted</dt>
+                            <dd>{{ application.application_submitted_at|date:"M j, Y"|default:"Not submitted" }}</dd>
+                        </div>
+                    </dl>
+                    <details class="ks-review">
+                        <summary>View full application and documents</summary>
+                        {% if application.profile_photo %}
+                            <img src="{{ application.profile_photo.url }}" alt="Provider profile" width="96" loading="lazy">
+                        {% endif %}
+                        <dl class="ks-application-details">
+                            <div class="ks-application-detail"><dt>Phone</dt><dd>{{ application.user.phone_number|default:"Not provided" }}</dd></div>
+                            <div class="ks-application-detail"><dt>Working days</dt><dd>{{ application.working_days|join:", "|default:"Not configured" }}</dd></div>
+                            <div class="ks-application-detail"><dt>Hours</dt><dd>{% if application.working_start_time %}{{ application.working_start_time|time:"g:i A" }} – {{ application.working_end_time|time:"g:i A" }}{% else %}Not configured{% endif %}</dd></div>
+                            {% if application.bio %}<div class="ks-application-detail"><dt>Bio</dt><dd>{{ application.bio }}</dd></div>{% endif %}
+                        </dl>
+                        {% for doc in application.service_documents.all %}
+                            {% include "admin/servicers/providerprofile/document.html" with kind="service" title=doc.service.name %}
+                        {% empty %}
+                            <p>No service documents attached.</p>
+                        {% endfor %}
+                        {% for doc in application.verification_documents.all %}
+                            {% include "admin/servicers/providerprofile/document.html" with kind="verification" title=doc.get_document_type_display %}
+                        {% endfor %}
+                        {% if application.application_status == 'DRAFT' %}
+                            <p class="ks-application-draft-note">This profile has not been submitted. The provider must submit it before an administrator can review or approve it.</p>
+                        {% elif application.application_status == 'PENDING' %}
+                            <form class="ks-application-feedback" method="post" action="{% url 'admin:servicers_providerprofile_review' application.pk %}">
+                                {% csrf_token %}
+                                <label for="feedback-{{ application.pk }}">Feedback required for rejection or requested changes</label>
+                                <textarea id="feedback-{{ application.pk }}" name="feedback" required></textarea>
+                                <div class="ks-application-decision-buttons">
+                                    <button class="ks-application-accept" type="submit" name="decision" value="accept" formnovalidate>Accept application and pending service documents</button>
+                                    <button class="ks-application-reject" type="submit" name="decision" value="reject">Reject</button>
+                                    <button class="ks-application-request" type="submit" name="decision" value="request_changes">Give Feedback / Request Changes</button>
+                                </div>
+                            </form>
+                        {% elif application.application_rejection_reason %}
+                            <p>{{ application.application_rejection_reason }}</p>
+                        {% endif %}
+                    </details>
+                </article>
+            {% empty %}
+                {% if request.GET.application_status__exact == 'PENDING' %}
+                    <p class="ks-application-empty">No pending applications. Draft profiles cannot be approved until the provider submits them. <a href="{% url 'admin:servicers_providerprofile_changelist' %}?application_status__exact=DRAFT">View drafts</a></p>
+                {% else %}
+                    <p class="ks-application-empty">No applications match this filter.</p>
+                {% endif %}
+            {% endfor %}
+        </div>
+
+        {% if cl.paginator.num_pages > 1 %}
+            {% pagination cl %}
+        {% endif %}
+    </div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% url 'provider_document_file' kind doc.pk as file_url %}
+<figure class="ks-proof">
+    <figcaption>
+        <strong>{{ title }}{% if doc.status %} · {{ doc.get_status_display }}{% endif %}</strong>
+        <a href="{{ file_url }}" target="_blank" rel="noopener">Open original in new tab</a>
+    </figcaption>
+    {% if doc.document.name|lower|slice:"-4:" == ".pdf" %}
+        <iframe src="{{ file_url }}" title="{{ title }} document" loading="lazy"></iframe>
+    {% else %}
+        <img src="{{ file_url }}" alt="{{ title }} document" loading="lazy">
+    {% endif %}
+    {% if doc.rejection_reason %}<p>{{ doc.rejection_reason }}</p>{% endif %}
+</figure>

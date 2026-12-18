@@ -1,33 +1,201 @@
 {% extends "base.html" %}
 
+{% block title %}Create Account | KaamSathi{% endblock %}
+
+{% block page_styles %}
+<style>
+    .ks-register {
+        --ks-register-green: #10483F;
+        --ks-register-muted: #647570;
+        --ks-register-border: #DFE9E4;
+        padding: 24px 0;
+        background: #F5F8F6;
+    }
+    .ks-register-card {
+        width: min(760px, calc(100% - 30px));
+        margin: 0 auto;
+        padding: clamp(22px, 4vw, 36px);
+        border: 1px solid var(--ks-register-border);
+        border-radius: 16px;
+        background: #fff;
+        box-shadow: 0 12px 32px rgba(28, 61, 51, .06);
+    }
+    .ks-register-heading {
+        margin-bottom: 22px;
+        text-align: center;
+    }
+    .ks-register-label {
+        margin: 0 0 8px;
+        color: #145B50;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+    }
+    .ks-register h1 {
+        margin: 0;
+        color: var(--ks-register-green);
+        font-size: clamp(28px, 4vw, 36px);
+        font-weight: 750;
+        letter-spacing: -.04em;
+    }
+    .ks-register-intro {
+        margin: 8px 0 0;
+        color: var(--ks-register-muted);
+        font-size: 14px;
+    }
+    .ks-register-errors {
+        margin: 0 0 16px;
+        padding: 10px 13px;
+        border: 1px solid #F0D1CC;
+        border-radius: 8px;
+        color: #873B32;
+        background: #FFF2F0;
+        font-size: 13px;
+    }
+    .ks-register-errors ul,
+    .ks-register-field-errors {
+        margin: 0;
+        padding-left: 18px;
+    }
+    .ks-register-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px 16px;
+    }
+    .ks-register-field { min-width: 0; }
+    .ks-register-field label {
+        display: block;
+        margin-bottom: 5px;
+        color: #344740;
+        font-size: 13px;
+        font-weight: 650;
+    }
+    .ks-register-field input,
+    .ks-register-field select {
+        width: 100%;
+        min-height: 42px;
+        padding: 8px 10px;
+        border: 1px solid #D5E1DB;
+        border-radius: 7px;
+        color: #20312C;
+        background: #FBFCFB;
+        font: inherit;
+        font-size: 14px;
+    }
+    .ks-register-field input:focus,
+    .ks-register-field select:focus {
+        border-color: #145B50;
+        outline: 3px solid rgba(20, 91, 80, .12);
+        background: #fff;
+    }
+    .ks-register-help {
+        margin: 5px 0 0;
+        color: var(--ks-register-muted);
+        font-size: 11px;
+        line-height: 1.45;
+    }
+    .ks-register-field-errors {
+        margin-top: 5px;
+        color: #873B32;
+        font-size: 12px;
+    }
+    .ks-register-submit {
+        width: 100%;
+        min-height: 44px;
+        margin-top: 18px;
+        border: 1px solid var(--ks-register-green);
+        border-radius: 7px;
+        color: #fff;
+        background: var(--ks-register-green);
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+    .ks-register-submit:hover { background: #145B50; }
+    .ks-register-login {
+        margin: 16px 0 0;
+        color: var(--ks-register-muted);
+        font-size: 13px;
+        text-align: center;
+    }
+    .ks-register-login a {
+        color: #145B50;
+        font-weight: 700;
+        text-decoration: none;
+    }
+    .ks-register-login a:hover { text-decoration: underline; }
+    .ks-register a:focus-visible,
+    .ks-register button:focus-visible,
+    .ks-register summary:focus-visible {
+        outline: 3px solid #E5A33B;
+        outline-offset: 3px;
+    }
+    @media (max-width: 560px) {
+        .ks-register-grid { grid-template-columns: 1fr; }
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="container my-5">
-    <div class="row justify-content-center">
-        <div class="col-md-8 col-lg-6">
-            <div class="card shadow-sm border-0 rounded-lg">
-                <div class="card-header bg-white text-center py-4">
-                    <h3 class="mb-0 fw-bold">Create an Account</h3>
-                    <p class="text-muted mb-0">Join the KaamSathi community</p>
+<main class="ks-register">
+    <section class="ks-register-card" aria-labelledby="ks-register-title">
+        <header class="ks-register-heading">
+            <p class="ks-register-label">Join KaamSathi</p>
+            <h1 id="ks-register-title">Create your account</h1>
+            <p class="ks-register-intro">Choose how you’ll use KaamSathi.</p>
+        </header>
+
+        {% if form.non_field_errors %}
+            <div class="ks-register-errors" role="alert">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+            <div class="ks-register-grid">
+                <div class="ks-register-field">
+                    <label for="{{ form.username.id_for_label }}">Username</label>
+                    {{ form.username }}
+                    {% if form.username.help_text %}<p class="ks-register-help">{{ form.username.help_text }}</p>{% endif %}
+                    {% if form.username.errors %}<ul class="ks-register-field-errors" role="alert">{% for error in form.username.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
                 </div>
-                <div class="card-body p-4">
-                    {% if form.errors %}
-                        <div class="alert alert-danger" role="alert">
-                            <strong>Registration failed:</strong> Please check the criteria below!
-                        </div>
-                    {% endif %}
-                    <form method="POST">
-                        {% csrf_token %}
-                        {{ form.as_p }}
-                        <div class="d-grid mt-4">
-                            <button type="submit" class="btn btn-primary btn-lg">Sign Up</button>
-                        </div>
-                    </form>
+                <div class="ks-register-field">
+                    <label for="{{ form.email.id_for_label }}">Email address</label>
+                    {{ form.email }}
+                    {% if form.email.errors %}<ul class="ks-register-field-errors" role="alert">{% for error in form.email.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
                 </div>
-                <div class="card-footer bg-white text-center py-3">
-                    Already have an account? <a href="{% url 'login' %}" class="text-primary fw-bold text-decoration-none">Login Here</a>
+                <div class="ks-register-field">
+                    <label for="{{ form.role.id_for_label }}">Account type</label>
+                    {{ form.role }}
+                    {% if form.role.errors %}<ul class="ks-register-field-errors" role="alert">{% for error in form.role.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+                </div>
+                <div class="ks-register-field">
+                    <label for="{{ form.phone_number.id_for_label }}">Phone number</label>
+                    {{ form.phone_number }}
+                    <p class="ks-register-help">Enter exactly 10 digits.</p>
+                    {% if form.phone_number.errors %}<ul class="ks-register-field-errors" role="alert">{% for error in form.phone_number.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+                </div>
+                <div class="ks-register-field">
+                    <label for="{{ form.password1.id_for_label }}">Password</label>
+                    {{ form.password1 }}
+                    {% if form.password1.help_text %}<p class="ks-register-help">{{ form.password1.help_text }}</p>{% endif %}
+                    {% if form.password1.errors %}<ul class="ks-register-field-errors" role="alert">{% for error in form.password1.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+                </div>
+                <div class="ks-register-field">
+                    <label for="{{ form.password2.id_for_label }}">Confirm password</label>
+                    {{ form.password2 }}
+                    {% if form.password2.help_text %}<p class="ks-register-help">{{ form.password2.help_text }}</p>{% endif %}
+                    {% if form.password2.errors %}<ul class="ks-register-field-errors" role="alert">{% for error in form.password2.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
                 </div>
             </div>
-        </div>
-    </div>
-</div>
+            <button class="ks-register-submit" type="submit">Create account</button>
+        </form>
+
+        <p class="ks-register-login">
+            Already have an account? <a href="{% url 'login' %}">Log in</a>
+        </p>
+    </section>
+</main>
 {% endblock %}

@@ -9,6 +9,8 @@ env/
 db.sqlite3
 staticfiles/
 media/
+private-media/
+backups/
 *.log
 
 # Docker

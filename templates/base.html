@@ -17,87 +17,115 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- Custom CSS -->
     <link rel="icon" href="data:;base64,iVBORw0KGgo=">
-    <link rel="stylesheet" href="/static/css/chatbot.css">
+    <link rel="stylesheet" href="{% static 'css/password-toggle.css' %}">
+    <link rel="stylesheet" href="{% static 'css/customer-portal.css' %}">
     <style>
-        body { font-family: 'Inter', sans-serif; background: #f8f9fc; }
+        body {
+            display: flex;
+            min-height: 100vh;
+            flex-direction: column;
+            font-family: 'Inter', sans-serif;
+            background: #f8f9fc;
+        }
         .ks-navbar-logo { display: block; width: clamp(138px, 17vw, 190px); max-width: 100%; height: auto; color-scheme: light; }
+        .ks-site-navbar { min-height: 76px; }
+        .ks-navbar-content { align-items: center; }
+        .ks-account-links { align-items: center; gap: 8px; }
+        .ks-account-links .dropdown-menu { min-width: 220px; }
+        .ks-account-links .btn { font-weight: 650; }
         .hero { background: white; padding: 60px 0; border-bottom: 1px solid #eaecf4; }
-        .ks-site-footer { margin-top: 64px; padding: 36px 0; color: #dce9e5; background: #10483f; }
+        .ks-site-footer { margin-top: auto; padding: 36px 0; color: #dce9e5; background: #10483f; }
         .ks-site-footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
         .ks-site-footer-brand { display: inline-flex; align-items: center; padding: 8px 11px; border-radius: 10px; background: #fff; color-scheme: light; }
         .ks-site-footer-logo { display: block; width: min(100%, 220px); height: auto; }
-        .ks-site-footer-copy { max-width: 420px; margin: 8px 0 0; color: #c1d5ce; font-size: 13px; line-height: 1.6; }
+        .ks-site-footer-copy { max-width: 450px; margin: 8px 0 0; color: #c1d5ce; font-size: 13px; line-height: 1.6; }
         .ks-site-footer-links { display: flex; flex-wrap: wrap; gap: 20px; }
         .ks-site-footer-links a { color: #fff; font-size: 14px; font-weight: 600; text-decoration: none; }
         .ks-site-footer-links a:hover { color: #f2bf68; }
         .ks-site-footer a:focus-visible { outline: 3px solid #e5a33b; outline-offset: 4px; }
-        @media (max-width: 575.98px) { .ks-site-footer-inner { align-items: flex-start; flex-direction: column; } }
+        @media (min-width: 992px) {
+            .ks-site-navbar .container { position: relative; }
+            .ks-navbar-content { display: flex !important; }
+            .ks-account-links { margin-left: auto; }
+        }
+        @media (max-width: 991.98px) {
+            .ks-navbar-content { padding: 12px 0 16px; }
+            .ks-account-links { align-items: stretch; }
+            .ks-account-links { padding-top: 10px; border-top: 1px solid #e6eeea; }
+            .ks-account-links .btn { margin: 4px 0 !important; }
+        }
+        @media (max-width: 650px) { .ks-site-footer-inner { align-items: flex-start; flex-direction: column; } }
     </style>
     {% block page_styles %}{% endblock %}
 </head>
 <body>
 
-<nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+{% block public_site_navigation %}
+<nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm ks-site-navbar">
   <div class="container">
     <a class="navbar-brand d-inline-flex align-items-center p-0" href="/">
       <img class="ks-navbar-logo" src="{% static 'images/kaamsathi-logo.svg' %}" alt="KaamSathi — Your Trusted Service Partner">
     </a>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navItems">
-      <span class="navbar-toggler-icon"></span>
-    </button>
-    <div class="collapse navbar-collapse" id="navItems">
-      <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
-            <li class="nav-item"><a class="nav-link" href="{% url 'about_us' %}">About Us</a></li>
-            <li class="nav-item"><a class="nav-link" href="{% url 'contact_us' %}">Contact Us</a></li>
-        {% if user.is_authenticated %}
-            <li class="nav-item"><span class="nav-link fw-bold text-dark">Welcome, {{ user.username }} ({{ user.get_role_display }})</span></li>
+    {% if not preview_mode and not user.is_staff and not user.is_superuser %}
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navItems" aria-controls="navItems" aria-expanded="false" aria-label="Toggle main navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+    {% endif %}
+    <div class="collapse navbar-collapse ks-navbar-content{% if preview_mode or user.is_staff or user.is_superuser %} show{% endif %}" id="navItems">
+      <ul class="navbar-nav ks-account-links mb-2 mb-lg-0">
+        {% if preview_mode or user.is_staff or user.is_superuser %}
+          <li class="nav-item"><a class="btn btn-outline-success" href="{% url 'admin:index' %}">Return to Admin Panel</a></li>
+        {% elif user.is_authenticated %}
+          {% if user.role != 'CUSTOMER' or request.resolver_match.url_name == 'home' or request.resolver_match.url_name == 'about_us' or request.resolver_match.url_name == 'contact_us' %}
             <li class="nav-item dropdown">
-    <a class="nav-link position-relative" href="#"
-       id="notificationDropdown"
-       role="button"
-       data-bs-toggle="dropdown"
-       aria-expanded="false">
-        <i class="fa-solid fa-bell fs-5"></i>
-        <span id="notification-count"
-              class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none">
-            0
-        </span>
-    </a>
-
-    <div class="dropdown-menu dropdown-menu-end p-2 shadow"
-         id="notification-menu"
-         style="width: 320px; max-height: 400px; overflow-y: auto;">
-        <div class="d-flex justify-content-between align-items-center px-2 py-2">
-            <h6 class="mb-0">Notifications</h6>
-
-            <button type="button"
-                    id="notification-sound-toggle"
-                    class="btn btn-sm btn-outline-secondary">
-               <i class="fa-solid fa-volume-high"></i> Mute
-    </button>
-</div>
-        <div id="notification-list">
-            <p class="text-muted small text-center mb-2">
-                Loading notifications...
-            </p>
-        </div>
-    </div>
-</li>
-            <li class="nav-item">
-                <form method="post" action="{% url 'logout' %}">
-                    {% csrf_token %}
-                    <button type="submit" class="btn btn-outline-danger ms-2">Logout</button>
-                </form>
+              <a class="nav-link dropdown-toggle fw-semibold" href="#" id="accountDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                {{ user.get_full_name|default:user.username }}
+              </a>
+              <ul class="dropdown-menu dropdown-menu-end shadow-sm" aria-labelledby="accountDropdown">
+                {% if user.is_staff or user.is_superuser %}
+                  <li><a class="dropdown-item" href="{% url 'admin:index' %}">Admin dashboard</a></li>
+                {% elif user.role == 'CUSTOMER' %}
+                  <li><a class="dropdown-item" href="{% url 'customer_dashboard' %}">My dashboard</a></li>
+                  <li><a class="dropdown-item" href="{% url 'customer_profile' %}">My profile</a></li>
+                {% elif user.role == 'SERVICER' %}
+                  <li><a class="dropdown-item" href="{% url 'servicer_dashboard' %}">My dashboard</a></li>
+                  <li><a class="dropdown-item" href="{% url 'provider_profile' %}">My profile</a></li>
+                {% endif %}
+              </ul>
             </li>
+          {% endif %}
+          <li class="nav-item dropdown">
+            <a class="nav-link position-relative" href="#" id="notificationDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifications">
+              <i class="fa-solid fa-bell fs-5"></i>
+              <span id="notification-count" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none">0</span>
+            </a>
+            <div class="dropdown-menu dropdown-menu-end p-2 shadow" id="notification-menu" style="width:320px;max-height:400px;overflow-y:auto;">
+              <div class="d-flex justify-content-between align-items-center px-2 py-2">
+                <h6 class="mb-0">Notifications</h6>
+                <button type="button" id="notification-sound-toggle" class="btn btn-sm btn-outline-secondary"><i class="fa-solid fa-volume-high"></i> Mute</button>
+              </div>
+              <div id="notification-list">
+                <p class="text-muted small text-center mb-2">Loading notifications...</p>
+              </div>
+            </div>
+          </li>
+          <li class="nav-item">
+            <form method="post" action="{% url 'logout' %}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-outline-danger">Logout</button>
+            </form>
+          </li>
         {% else %}
-            <li class="nav-item"><a class="nav-link" href="{% url 'login' %}">Login</a></li>
-            <li class="nav-item"><a class="btn btn-primary ms-2" href="{% url 'register' %}">Register</a></li>
+          <li class="nav-item"><a class="btn btn-outline-success" href="{% url 'login' %}">Login</a></li>
+          <li class="nav-item"><a class="btn btn-success" href="{% url 'register' %}">Register</a></li>
         {% endif %}
       </ul>
     </div>
   </div>
 </nav>
+{% endblock %}
 
+{% block site_messages %}
 <div class="container mt-3">
     {% if messages %}
         {% for message in messages %}
@@ -112,9 +140,11 @@
         {% endfor %}
     {% endif %}
 </div>
+{% endblock %}
 
 {% block content %}{% endblock %}
 
+{% block public_site_footer %}
 <footer class="ks-site-footer">
   <div class="container ks-site-footer-inner">
     <div>
@@ -123,41 +153,21 @@
       </a>
       <p class="ks-site-footer-copy">Connecting customers with service providers for everyday home needs.</p>
     </div>
-    <nav class="ks-site-footer-links" aria-label="Footer navigation">
-      <a href="{% url 'about_us' %}">About Us</a>
-      <a href="{% url 'contact_us' %}">Contact Us</a>
-    </nav>
+    {% block public_footer_navigation %}
+      <nav class="ks-site-footer-links" aria-label="Footer navigation">
+        <a href="{% url 'about_us' %}">About Us</a>
+        <a href="{% url 'contact_us' %}">Contact Us</a>
+      </nav>
+    {% endblock %}
   </div>
 </footer>
-
-<!-- Chatbot Widget -->
-<div id="chatbot-widget">
-    <div id="chatbot-popup" class="card shadow-lg d-none">
-        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
-            <h6 class="mb-0"><i class="fa-solid fa-robot"></i> KaamSathi AI</h6>
-            <button class="btn btn-sm text-white" id="chatbot-close"><i class="fa-solid fa-xmark"></i></button>
-        </div>
-        <div class="card-body" id="chatbot-messages">
-            <div class="bot-message bubble">Hi there! I am your KaamSathi AI assistant. How can I help you regarding home services today?</div>
-        </div>
-        <div class="card-footer p-2 bg-white">
-            <div class="input-group">
-                <input type="text" id="chatbot-input" class="form-control" placeholder="Ask something...">
-                <button class="btn btn-primary" id="chatbot-send"><i class="fa-solid fa-paper-plane"></i></button>
-            </div>
-        </div>
-    </div>
-    
-    <button class="btn btn-primary rounded-circle shadow-lg" id="chatbot-toggle">
-        <i class="fa-solid fa-comment-dots fs-4"></i>
-    </button>
-</div>
+{% endblock %}
 
 <!-- jQuery and Bootstrap JS -->
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <!-- Custom JS -->
-<script src="/static/js/chatbot.js"></script>
-<script src="/static/js/notifications.js"></script>
+{% if not preview_mode and not user.is_staff and not user.is_superuser %}<script src="{% static 'js/notifications.js' %}"></script>{% endif %}
+<script src="{% static 'js/password-toggle.js' %}"></script>
 </body>
 </html>

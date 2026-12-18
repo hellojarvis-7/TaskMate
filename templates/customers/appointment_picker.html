@@ -1,0 +1,128 @@
+<style>
+#appointment { width:min(94vw, 25rem); max-height:92dvh; border:0; border-radius:1rem; padding:1.25rem; color:#203d34; }
+#appointment::backdrop { background:rgba(14,36,30,.48); }
+#appointment-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:3px; text-align:center; }
+#appointment-grid span { font-size:.8rem; color:#63756e; padding:.4rem 0; }
+#appointment-grid button { border:0; background:transparent; border-radius:.5rem; min-height:2.25rem; }
+#appointment-grid button:enabled:hover { background:#e0f3eb; }
+#appointment-grid button[aria-pressed=true] { background:#146c43; color:white; }
+#appointment-grid button[aria-pressed=true]:enabled:hover { background:#105534; }
+</style>
+<dialog id="appointment" aria-labelledby="appointment-title">
+    <form method="dialog">
+        <h2 class="h5" id="appointment-title">Preferred appointment</h2>
+        <div class="d-flex justify-content-between align-items-center">
+            <button class="btn btn-light" type="button" id="prev-month" aria-label="Previous month">‹</button>
+            <strong id="month-title" aria-live="polite"></strong>
+            <button class="btn btn-light" type="button" id="next-month" aria-label="Next month">›</button>
+        </div>
+        <div id="appointment-grid"></div>
+        <p class="mt-3 mb-2 small" id="selected-day" aria-live="polite"></p>
+        <div class="d-flex gap-2 align-items-center">
+            <select class="form-select" id="slot-hour" aria-label="Hour" required><option value="">Hr</option></select>
+            <span>:</span>
+            <select class="form-select" id="slot-minute" aria-label="Minute" required></select>
+            <select class="form-select" id="slot-period" aria-label="AM or PM"><option>AM</option><option>PM</option></select>
+        </div>
+        <p id="slot-error" role="alert" class="small text-danger mt-2"></p>
+        <div class="d-flex justify-content-end gap-2">
+            <button class="btn btn-outline-secondary" id="cancel-slot" type="button">Cancel</button>
+            <button class="btn btn-success px-4" type="submit">OK</button>
+        </div>
+    </form>
+</dialog>
+<script>
+(() => {
+    const byId = id => document.getElementById(id);
+    const dialog = byId('appointment');
+    if (!dialog.showModal) return;
+    const input = byId('scheduled_date');
+    const trigger = byId('choose-slot');
+    const grid = byId('appointment-grid');
+    const hour = byId('slot-hour'), minute = byId('slot-minute'), period = byId('slot-period');
+    const error = byId('slot-error');
+    const pad = number => String(number).padStart(2, '0');
+    const clock = new Intl.DateTimeFormat('sv-SE', {
+        timeZone:'Asia/Kathmandu', year:'numeric', month:'2-digit', day:'2-digit',
+        hour:'2-digit', minute:'2-digit', hourCycle:'h23'
+    });
+    const now = () => clock.format(new Date()).replace(' ', 'T');
+    const displayDay = date => new Date(date + 'T12:00').toLocaleDateString('en-GB', {dateStyle:'medium'});
+    let day, month;
+    for (let i = 1; i <= 12; i++) hour.add(new Option(pad(i), i));
+    for (let i = 0; i < 60; i++) minute.add(new Option(pad(i), pad(i)));
+
+    function renderMonth() {
+        const today = now().slice(0, 10);
+        const prefix = month.getFullYear() + '-' + pad(month.getMonth() + 1);
+        byId('prev-month').disabled = prefix <= today.slice(0, 7);
+        byId('month-title').textContent = month.toLocaleDateString('en-GB', {month:'long', year:'numeric'});
+        grid.replaceChildren();
+        for (const name of ['Su','Mo','Tu','We','Th','Fr','Sa']) {
+            const label = document.createElement('span');
+            label.textContent = name;
+            grid.append(label);
+        }
+        const count = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
+        for (let i = 1; i <= count; i++) {
+            const date = prefix + '-' + pad(i);
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.textContent = i;
+            if (i === 1) button.style.gridColumnStart = month.getDay() + 1;
+            button.disabled = date < today;
+            button.setAttribute('aria-pressed', date === day);
+            button.onclick = () => {
+                grid.querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed', false);
+                button.setAttribute('aria-pressed', true);
+                day = date;
+                byId('selected-day').textContent = displayDay(day) + ' · Nepal time';
+                error.textContent = '';
+            };
+            grid.append(button);
+        }
+    }
+    function moveMonth(offset) {
+        month.setMonth(month.getMonth() + offset);
+        renderMonth();
+    }
+    byId('prev-month').onclick = () => moveMonth(-1);
+    byId('next-month').onclick = () => moveMonth(1);
+    byId('cancel-slot').onclick = () => dialog.close();
+    trigger.onclick = () => {
+        const [date, time] = input.value.split('T');
+        day = date || now().slice(0, 10);
+        month = new Date(day.slice(0, 7) + '-01T12:00');
+        const hours = time ? Number(time.slice(0, 2)) : 0;
+        hour.value = time ? String(hours % 12 || 12) : '';
+        minute.value = time ? time.slice(3, 5) : '00';
+        period.value = hours >= 12 ? 'PM' : 'AM';
+        byId('selected-day').textContent = displayDay(day) + ' · Nepal time';
+        error.textContent = '';
+        renderMonth();
+        dialog.showModal();
+    };
+    dialog.querySelector('form').onsubmit = event => {
+        event.preventDefault();
+        const hours = Number(hour.value) % 12 + (period.value === 'PM' ? 12 : 0);
+        const value = day + 'T' + pad(hours) + ':' + minute.value;
+        if (value <= now()) {
+            error.textContent = 'Choose a future date and time.';
+            return;
+        }
+        input.value = value;
+        trigger.textContent = displayDay(day) + ' · ' + hour.value + ':' + minute.value + ' ' + period.value + ' (Nepal time)';
+        dialog.close();
+    };
+    input.form.addEventListener('submit', event => {
+        if (!input.value || input.value <= now()) {
+            event.preventDefault();
+            trigger.click();
+            error.textContent = 'Choose a future appointment and press OK.';
+        }
+    });
+    input.type = 'hidden';
+    trigger.hidden = false;
+    byId('appointment-label').htmlFor = trigger.id;
+})();
+</script>

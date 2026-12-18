@@ -3,13 +3,13 @@ import time
 
 from django.conf import settings
 from django.contrib import messages
-from django.http import JsonResponse
 from django.contrib.admin.views.decorators import staff_member_required
-from customers.models import ServiceRequest
-from django.db.models import Count, Sum
-from django.contrib.auth import get_user_model
+from django.contrib.auth.forms import AuthenticationForm
 from django.core.mail import EmailMessage
+from django.http import Http404
 from django.shortcuts import redirect, render
+from django.utils import timezone
+from django.views.decorators.http import require_GET
 
 from .forms import ContactForm
 
@@ -61,56 +61,157 @@ def contact_view(request):
 
     return render(request, 'contact.html', {'contact_form': form})
 
+
 @staff_member_required
-def admin_analytics_api(request):
-    User = get_user_model()
-    
-    # Existing Bookings by Status
-    status_counts = ServiceRequest.objects.values('status').annotate(count=Count('status'))
-    # Existing Bookings by Service Type
-    service_counts = ServiceRequest.objects.values('service__name').annotate(count=Count('id'))
-    
-    # NEW: Users by Role
-    # NEW: Users by Role
-    role_counts = User.objects.values('role').annotate(count=Count('id'))
-    
-    # NEW: Average Rating by Provider
-    from customers.models import Review
-    from django.db.models import Avg
-    
-    providers = User.objects.filter(role='SERVICER')
-    provider_names = []
-    provider_ratings = []
-    
-    for provider in providers:
-        avg = Review.objects.filter(service_request__servicer=provider).aggregate(Avg('rating'))['rating__avg']
-        if avg is not None:
-            provider_names.append(provider.username)
-            provider_ratings.append(round(avg, 2))
-    # Admin dashboard summary statistics
-    total_customers = User.objects.filter(role='CUSTOMER').count()
-    total_providers = User.objects.filter(role='SERVICER').count()
-    total_bookings = ServiceRequest.objects.count()
-    completed_bookings = ServiceRequest.objects.filter(status='COMPLETED').count()
-    cancelled_bookings = ServiceRequest.objects.filter(status='CANCELLED').count()
-    
-    data = {
-        'total_customers': total_customers,
-        'total_providers': total_providers,
-        'total_bookings': total_bookings,
-        'completed_bookings': completed_bookings,
-        'cancelled_bookings': cancelled_bookings,
-        'status_labels': [item['status'] for item in status_counts],
-        'status_data': [item['count'] for item in status_counts],
-        
-        'service_labels': [item['service__name'] for item in service_counts],
-        'service_data': [item['count'] for item in service_counts],
-        
-        'role_labels': [item['role'] for item in role_counts],
-        'role_data': [item['count'] for item in role_counts],
-        
-        'provider_labels': provider_names,
-        'provider_ratings': provider_ratings,
+@require_GET
+def customer_portal_preview(request):
+    return render(request, 'customers/dashboard.html', {
+        'preview_mode': True,
+        'greeting_name': 'Alex',
+        'services': [
+            {
+                'id': 0,
+                'name': 'Plumbing',
+                'description': 'Demo service for previewing the customer marketplace.',
+            },
+            {
+                'id': 0,
+                'name': 'Home Cleaning',
+                'description': 'Demo service for previewing the customer marketplace.',
+            },
+        ],
+        'history': [],
+        'total_bookings': 0,
+        'active_bookings': 0,
+        'completed_bookings': 0,
+        'cancelled_bookings': 0,
+        'booking_statuses': [],
+    })
+
+
+@staff_member_required
+@require_GET
+def customer_profile_preview(request):
+    return render(request, 'customers/customer_profile.html', {
+        'preview_mode': True,
+        'customer_display_user': {
+            'profile_picture': None,
+            'username': 'demo-customer',
+            'get_full_name': 'Alex Morgan',
+            'email': 'alex@example.test',
+            'phone_number': '9800000000',
+            'location_address': 'Kathmandu, Nepal',
+        },
+    })
+
+
+@staff_member_required
+@require_GET
+def provider_portal_preview(request, section='dashboard'):
+    preview_user = {
+        'get_full_name': 'Taylor Green',
+        'full_name': 'Taylor Green',
+        'username': 'demo-provider',
+        'email': 'provider@example.test',
+        'phone_number': '9800000000',
+        'location_address': 'Thamel, Kathmandu',
+        'latitude': 27.7172,
+        'longitude': 85.3240,
     }
-    
-    return JsonResponse(data)
+    profile = {
+        'application_status': 'PENDING',
+        'application_rejection_reason': '',
+        'get_application_status_display': 'Pending review',
+        'professional_title': 'Home Services Professional',
+        'city': 'Kathmandu',
+        'service_area': 'Kathmandu Valley',
+        'bio': 'A sample provider profile for previewing the provider portal.',
+        'years_experience': 5,
+        'skills': 'Plumbing, home maintenance',
+        'company_name': 'Demo Home Services',
+        'business_registration_number': '',
+        'company_email': 'hello@example.test',
+        'company_phone_number': '9800000000',
+        'company_address': 'Thamel, Kathmandu',
+        'company_website': '',
+        'company_description': 'A sample business for the Admin portal preview.',
+        'working_days': ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'],
+        'working_start_time': None,
+        'working_end_time': None,
+    }
+    context = {
+        'preview_mode': True,
+        'provider_display_user': preview_user,
+        'profile': profile,
+        'active_page': section,
+    }
+
+    if section == 'dashboard':
+        context.update({
+            'greeting_name': 'Demo Provider',
+            'profile_completion': 90,
+            'total_bookings': 2,
+            'active_bookings': 1,
+            'review_count': 1,
+            'average_rating': 4.8,
+            'job_statuses': [
+                {'label': 'Accepted', 'count': 1, 'percentage': 50},
+                {'label': 'Completed', 'count': 1, 'percentage': 50},
+            ],
+            'recent_activity': [
+                {
+                    'title': 'Plumbing booking',
+                    'detail': 'Accepted · Demo Customer',
+                    'date': timezone.now(),
+                },
+                {
+                    'title': '5-star customer review',
+                    'detail': 'Great service and communication.',
+                    'date': timezone.now(),
+                },
+            ],
+        })
+        template_name = 'servicers/dashboard.html'
+    elif section == 'profile':
+        context.update({
+            'service_documents': [{
+                'service': {'name': 'Plumbing'},
+                'status': 'PENDING',
+                'get_status_display': 'Pending review',
+                'pk': 1,
+                'rejection_reason': '',
+            }],
+            'verification_documents': [],
+        })
+        template_name = 'servicers/provider_profile.html'
+    elif section == 'jobs':
+        context.update({
+            'application_approved': True,
+            'assigned_jobs': [],
+        })
+        template_name = 'servicers/provider_jobs.html'
+    elif section == 'reviews':
+        context['reviews'] = [{
+            'service_request': {
+                'service': {'name': 'Plumbing'},
+                'customer': {'username': 'Demo Customer'},
+            },
+            'rating': 5,
+            'feedback': 'Great service and communication.',
+        }]
+        template_name = 'servicers/provider_reviews.html'
+    elif section == 'location':
+        template_name = 'servicers/provider_location.html'
+    else:
+        raise Http404('Provider preview section not found.')
+
+    return render(request, template_name, context)
+
+
+@staff_member_required
+@require_GET
+def login_page_preview(request):
+    return render(request, 'users/login.html', {
+        'form': AuthenticationForm(request),
+        'preview_mode': True,
+    })

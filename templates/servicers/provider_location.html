@@ -19,29 +19,37 @@
     </h5>
 
     <p class="provider-muted small">
-        Use GPS to detect your current location, enter or confirm your address, and save it.
+        Choose your business location and confirm the address before saving.
     </p>
 
     <p id="locationStatus" class="provider-location-status">
-        {% if request.user.latitude != None and request.user.longitude != None %}
+        {% if preview_mode %}
+            <i class="bi bi-check-circle-fill text-success"></i>
+            Location saved: {{ provider_display_user.location_address }}
+        {% elif request.user.latitude != None and request.user.longitude != None %}
             <i class="bi bi-check-circle-fill text-success"></i>
             Location saved:
             {{ request.user.location_address|default:"GPS coordinates saved" }}
+            {% if request.user.location_updated_at %} · {{ request.user.location_updated_at }}{% endif %}
+            {% if request.user.location_accuracy_m %} · GPS accuracy ±{{ request.user.location_accuracy_m|floatformat:0 }} m{% endif %}
         {% else %}
             <i class="bi bi-exclamation-circle text-warning"></i>
             No location saved yet.
         {% endif %}
     </p>
 
-    <form method="POST"
-          action="{% url 'save_provider_location' %}"
-          id="locationForm">
+    {% if preview_mode %}
+        <form id="locationForm">
+    {% else %}
+        <form method="POST" action="{% url 'save_provider_location' %}" id="locationForm">
+            {% csrf_token %}
+    {% endif %}
 
-        {% csrf_token %}
-
-        <input type="hidden" name="latitude" id="latitude">
-        <input type="hidden" name="longitude" id="longitude">
-
+        {% if not preview_mode %}
+            {% include "includes/location_picker.html" with mode="provider" %}
+            <label for="radius" class="form-label">Usual service radius in km (optional)</label>
+            <input class="form-control mb-3" type="number" min="1" max="500" id="radius" name="radius" value="{{ radius|default:'' }}">
+        {% endif %}
         <div class="mb-3">
             <label class="form-label fw-bold">
                 Your Location Address
@@ -51,71 +59,12 @@
                    name="location_address"
                    id="locationAddress"
                    class="form-control"
-                   value="{{ request.user.location_address|default:'' }}"
-                   placeholder="Enter your area, street, or locality">
+                   value="{% if preview_mode %}{{ provider_display_user.location_address }}{% else %}{{ request.user.location_address|default:'' }}{% endif %}"
+                   placeholder="Enter your area, street, or locality"
+                   {% if preview_mode %}disabled{% endif %}>
         </div>
 
-        <button type="button"
-                class="btn btn-primary"
-                id="getLocationBtn">
-            <i class="bi bi-geo-alt"></i> Use My Current Location
-        </button>
-
-        <button type="submit"
-                class="btn btn-success d-none"
-                id="saveLocationBtn">
-            <i class="bi bi-check-circle"></i> Save Location
-        </button>
-
+        <button type="submit" class="btn btn-success" {% if preview_mode %}disabled{% endif %}>Save Location</button>
     </form>
-
 </div>
-
-{% endblock %}
-
-{% block provider_scripts %}
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-    const locationBtn = document.getElementById('getLocationBtn');
-    const saveBtn = document.getElementById('saveLocationBtn');
-    const latitudeInput = document.getElementById('latitude');
-    const longitudeInput = document.getElementById('longitude');
-    const addressInput = document.getElementById('locationAddress');
-    const status = document.getElementById('locationStatus');
-
-    if (!locationBtn || !saveBtn || !status) {
-        return;
-    }
-
-    locationBtn.addEventListener('click', function () {
-        if (!navigator.geolocation) {
-            status.textContent = 'GPS is not supported by this browser.';
-            return;
-        }
-
-        status.textContent = 'Detecting your location...';
-
-        navigator.geolocation.getCurrentPosition(
-            function (position) {
-                latitudeInput.value = position.coords.latitude;
-                longitudeInput.value = position.coords.longitude;
-
-                status.textContent =
-                    'GPS location detected. Enter or confirm your address, then save.';
-
-                saveBtn.classList.remove('d-none');
-            },
-            function () {
-                status.textContent =
-                    'Unable to detect location. Please allow location access and try again.';
-            },
-            {
-                enableHighAccuracy: true,
-                timeout: 15000,
-                maximumAge: 0
-            }
-        );
-    });
-});
-</script>
 {% endblock %}

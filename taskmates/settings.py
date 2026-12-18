@@ -21,12 +21,10 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'rest_framework',
     'users.apps.UsersConfig',
     'services.apps.ServicesConfig',
     'customers.apps.CustomersConfig',
     'servicers.apps.ServicersConfig',
-    'chatbot.apps.ChatbotConfig',
     'notifications.apps.NotificationsConfig',
 ]
 
@@ -72,7 +70,11 @@ DATABASES = {
 
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',},
-    {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',},
+    {
+        'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
+        'OPTIONS': {'min_length': 5},
+    },
+    {'NAME': 'users.validators.PasswordRulesValidator'},
     {'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',},
     {'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',},
 ]
@@ -86,25 +88,6 @@ EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER')
 EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD')
 DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', EMAIL_HOST_USER)
 
-# eSewa ePay v2 sandbox configuration
-ESEWA_PRODUCT_CODE = os.environ.get('ESEWA_PRODUCT_CODE', 'EPAYTEST')
-ESEWA_SECRET_KEY = os.environ.get('ESEWA_SECRET_KEY', '')
-ESEWA_EPAY_URL = os.environ.get(
-    'ESEWA_EPAY_URL',
-    'https://rc-epay.esewa.com.np/api/epay/main/v2/form',
-)
-ESEWA_STATUS_URL = os.environ.get(
-    'ESEWA_STATUS_URL',
-    'https://rc.esewa.com.np/api/epay/transaction/status/',
-)
-
-# Khalti KPG-2 sandbox configuration
-KHALTI_SECRET_KEY = os.environ.get('KHALTI_SECRET_KEY', '')
-KHALTI_API_BASE_URL = os.environ.get(
-    'KHALTI_API_BASE_URL',
-    'https://dev.khalti.com/api/v2/',
-)
-
 LANGUAGE_CODE = 'en-us'
 TIME_ZONE = 'Asia/Kathmandu'
 USE_I18N = True
@@ -116,9 +99,12 @@ STATICFILES_DIRS = [BASE_DIR / 'static']
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+PRIVATE_MEDIA_ROOT = BASE_DIR / 'private-media'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 LOGIN_REDIRECT_URL = '/'
 LOGOUT_REDIRECT_URL = '/'
 LOGIN_URL = 'login'
+
+DEMO_SEED_PASSWORD = os.environ.get('DEMO_SEED_PASSWORD', '')

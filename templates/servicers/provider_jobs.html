@@ -2,23 +2,27 @@
 {% extends "servicers/provider_base.html" %}
 
 {% block provider_content %}
+{% include "includes/map_assets.html" %}
 
 <div class="provider-topbar">
     <div>
-        <h2>My Jobs</h2>
-        <p class="provider-muted mb-0">
-            Manage your assigned work and customer quotations.
-        </p>
+        <h2>Manage Bookings</h2>
     </div>
 
-    <span class="badge bg-primary fs-6">
-        {{ assigned_jobs|length }} Jobs
-    </span>
+    {% if application_approved %}
+        <span class="badge bg-primary fs-6">{{ assigned_jobs|length }} Bookings</span>
+    {% endif %}
 </div>
 
-{% for job in assigned_jobs %}
+{% if not application_approved %}
+    <div class="alert alert-info" role="status">
+        Your application must be approved before managing bookings.
+    </div>
+{% else %}
+    {% if assigned_jobs %}
+        {% for job in assigned_jobs %}
 
-<div class="provider-job">
+<div class="provider-job" id="job-{{ job.id }}" style="scroll-margin-top: 5rem">
 
     <div class="d-flex justify-content-between flex-wrap gap-2">
         <h6>{{ job.service.name }} #{{ job.id }}</h6>
@@ -56,8 +60,9 @@
 
     <p class="mb-2">
         <strong>Address:</strong><br>
-        {{ job.address }}
+        {% if job.can_view_address %}{{ job.address }}{% else %}Visible during an accepted booking{% endif %}
     </p>
+    {% if job.service_pin %}{% include "includes/service_pin.html" with pin=job.service_pin %}{% endif %}
 
     <p class="mb-2">
         <strong>Problem Description:</strong><br>
@@ -93,28 +98,16 @@
         </div>
     {% endif %}
 
-    {% for payment in job.payments.all %}
-        {% if payment.method == 'CASH' %}
-            {% if payment.status == 'PENDING' %}
-                {% if job.status == 'COMPLETED' %}
-                    <form method="POST" action="{% url 'confirm_cash_payment' payment.id %}" class="mt-3">
-                        {% csrf_token %}
-                        <button type="submit" class="btn btn-outline-success btn-sm">
-                            <i class="bi bi-cash-coin"></i>
-                            Confirm Cash Collected
-                        </button>
-                    </form>
-                {% else %}
-                    <p class="text-muted small mt-3 mb-0">COD is due after service completion.</p>
-                {% endif %}
-            {% elif payment.status == 'COMPLETED' %}
-                <p class="alert alert-success mt-3 mb-0" role="status">
-                    <i class="bi bi-check-circle-fill me-1"></i>
-                    Cash payment received from customer
-                </p>
+    {% with payment=job.current_payment %}
+        {% if payment.status == 'COMPLETED' %}
+            <p class="text-success">Paid · Rs. {{ payment.amount }} via {{ payment.get_method_display }}</p>
+            {% if job.status == 'COMPLETED' %}
+                <a href="{% url 'booking_bill' job.id %}">View bill KS-{{ payment.id }}</a>
             {% endif %}
+        {% elif job.status == 'COMPLETED' %}
+            <p>Awaiting customer cash confirmation</p>
         {% endif %}
-    {% endfor %}
+    {% endwith %}
 
     {% if job.status == 'PENDING' %}
         <hr>
@@ -169,15 +162,13 @@
 
 </div>
 
-{% empty %}
-
-<div class="provider-empty">
-    <i class="bi bi-briefcase fs-2"></i>
-    <p class="mb-0 mt-2">
-        You don't have any assignments yet.
-    </p>
-</div>
-
-{% endfor %}
+        {% endfor %}
+    {% else %}
+        <div class="provider-empty">
+            <i class="bi bi-briefcase fs-2"></i>
+            <p class="mb-0 mt-2">You don't have any bookings yet.</p>
+        </div>
+    {% endif %}
+{% endif %}
 
 {% endblock %}

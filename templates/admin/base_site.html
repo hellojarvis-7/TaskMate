@@ -5,19 +5,54 @@
 {% block title %}{{ title }} | KaamSathi Admin Portal{% endblock %}
 
 {% block branding %}
-<h1 id="site-name">
-    <a class="ks-admin-brand-link" href="{% url 'admin:index' %}">
-        <img class="ks-admin-header-logo" src="{% static 'images/kaamsathi-logo.svg' %}" alt="KaamSathi">
-        <span class="ks-admin-portal-label">Admin Portal</span>
-    </a>
-</h1>
+<div class="ks-admin-branding-row">
+    <h1 id="site-name">
+        <a class="ks-admin-brand-link" href="{% url 'admin:index' %}">
+            <img class="ks-admin-header-logo" src="{% static 'images/kaamsathi-logo.svg' %}" alt="KaamSathi">
+            <span class="ks-admin-portal-label">Admin Portal</span>
+        </a>
+    </h1>
+</div>
 {% endblock %}
 
 {% block nav-global %}
 {% endblock %}
 
 {% block content_title %}
-{% if request.resolver_match.url_name != 'index' %}{{ block.super }}{% endif %}
+{% if request.resolver_match.url_name != 'index' and request.resolver_match.url_name != 'app_list' and '_changelist' not in request.resolver_match.url_name %}{{ block.super }}{% endif %}
+{% endblock %}
+
+{% block nav-sidebar %}
+{% include "admin/includes/navigation.html" %}
+{% endblock %}
+
+{% block nav-breadcrumbs %}
+{% endblock %}
+
+{% block usertools %}
+<div id="user-tools" class="ks-admin-user-tools">
+    <a class="ks-admin-profile-link" href="{% url 'admin:password_change' %}">
+        <span>Admin Profile</span>
+        <strong>{{ user.get_full_name|default:user.username }}</strong>
+    </a>
+    <div class="ks-admin-notifications">
+        <button id="admin-notification-toggle" class="ks-admin-notification-toggle" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="admin-notification-menu">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" />
+            </svg>
+            <span id="admin-notification-count" class="ks-admin-notification-count" hidden>0</span>
+        </button>
+        <section id="admin-notification-menu" class="ks-admin-notification-menu" aria-label="Notifications" hidden>
+            <header class="ks-admin-notification-menu-head">
+                <h2>Notifications</h2>
+                <span id="admin-notification-status" role="status" aria-live="polite">Loading notifications...</span>
+            </header>
+            <div id="admin-notification-list" role="list" aria-live="polite">
+                <p class="ks-admin-notification-empty">Loading notifications...</p>
+            </div>
+        </section>
+    </div>
+</div>
 {% endblock %}
 
 {% block extrahead %}
@@ -26,6 +61,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/password-toggle.css' %}">
+<script src="{% static 'js/password-toggle.js' %}" defer></script>
+<script src="{% static 'js/admin-notifications.js' %}" defer></script>
 
 <style>
     /* KaamSathi admin branding */
@@ -35,6 +73,10 @@
     }
 
    #header {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
     background: #FFFFFF !important;
     color: #145B50 !important;
     padding: 16px 25px !important;
@@ -63,6 +105,158 @@
         text-decoration: none;
     }
 
+    .ks-admin-branding-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+    }
+
+    #header #user-tools.ks-admin-user-tools {
+        display: flex !important;
+        align-items: center;
+        gap: 15px;
+        float: none;
+        margin: 0;
+        padding: 0;
+        color: #145B50;
+        font-family: Inter, sans-serif;
+        font-size: 12px;
+        line-height: 1.35;
+        white-space: normal;
+    }
+
+    .ks-admin-profile-link {
+        display: grid;
+        gap: 2px;
+        color: #145B50 !important;
+        text-decoration: none;
+    }
+
+    .ks-admin-profile-link span { font-weight: 750; }
+    .ks-admin-profile-link strong { color: #647570; font-size: 11px; font-weight: 500; }
+    .ks-admin-profile-link:hover span { text-decoration: underline; }
+
+    .ks-admin-notifications { position: relative; }
+
+    .ks-admin-sidebar { box-sizing: border-box; min-width: 0; min-height: calc(100vh - 92px); padding: 24px 16px; color: #fff; background: #10483F; }
+    .ks-admin-label { margin: 0 10px 15px; color: #BFD4CD; font-size: 11px; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
+    .ks-admin-nav { display: flex; flex-direction: column; gap: 5px; max-height: calc(100vh - 185px); overflow-y: auto; padding: 0 2px 4px; }
+    .ks-admin-nav-link { display: block; padding: 10px 12px; border-radius: 9px; color: #E5EFEB !important; font-size: 13px; text-decoration: none; }
+    .ks-admin-nav-link:hover,
+    .ks-admin-nav-link.is-active { color: #fff !important; background: rgba(255,255,255,.14); }
+    .ks-admin-nav-link:focus-visible { outline: 3px solid #E5A33B; outline-offset: 2px; }
+    .ks-admin-nav-section-label { margin: 14px 10px 3px; color: #BFD4CD; font-size: 10px; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
+    .ks-admin-nav-site summary { list-style: none; cursor: pointer; }
+    .ks-admin-nav-site summary::-webkit-details-marker { display: none; }
+    .ks-admin-nav-site summary::after { content: "+"; float: right; }
+    .ks-admin-nav-site[open] summary::after { content: "-"; }
+    .ks-admin-nav-site-options { margin: 1px 0 4px 10px; padding-left: 7px; border-left: 1px solid rgba(255,255,255,.25); }
+    .ks-admin-nav-site-options .ks-admin-nav-link { padding: 8px 10px; font-size: 12px; }
+    .ks-admin-nav-logout { margin: 0; }
+    .ks-admin-nav-button { width: 100%; border: 0; background: transparent; font: inherit; text-align: left; cursor: pointer; }
+
+    #main:has(> .ks-admin-sidebar) {
+        display: grid;
+        grid-template-columns: 258px minmax(0, 1fr);
+        align-items: stretch;
+        min-height: calc(100vh - 92px);
+        background: #F4F7FC;
+    }
+
+    #main:has(> .ks-admin-sidebar) > #content-start {
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
+        padding: 22px 25px 28px;
+    }
+
+    #main:has(> .ks-admin-sidebar) #content {
+        box-sizing: border-box;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 0 25px !important;
+    }
+
+    #main:has(> .ks-admin-sidebar) #content-main {
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
+        float: none;
+    }
+
+    .ks-admin-notification-toggle {
+        position: relative;
+        display: grid;
+        width: 40px;
+        height: 40px;
+        place-items: center;
+        border: 1px solid #D6E4DE;
+        border-radius: 12px;
+        color: #145B50;
+        background: #F4F8F6;
+        cursor: pointer;
+    }
+
+    .ks-admin-notification-toggle:hover { background: #EAF3EF; }
+    .ks-admin-notification-toggle:focus-visible,
+    .ks-admin-profile-link:focus-visible { outline: 3px solid #E5A33B; outline-offset: 3px; }
+    .ks-admin-notification-toggle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
+
+    .ks-admin-notification-count {
+        position: absolute;
+        top: -5px;
+        right: -5px;
+        min-width: 19px;
+        padding: 2px 5px;
+        border: 2px solid #fff;
+        border-radius: 999px;
+        color: #fff;
+        background: #C83232;
+        font-size: 10px;
+        font-weight: 750;
+        line-height: 1.2;
+        text-align: center;
+    }
+
+    .ks-admin-notification-menu {
+        position: absolute;
+        z-index: 1100;
+        top: calc(100% + 10px);
+        right: 0;
+        width: min(360px, calc(100vw - 28px));
+        max-height: min(440px, 70vh);
+        overflow-y: auto;
+        border: 1px solid #DCE7E2;
+        border-radius: 14px;
+        color: #283C36;
+        background: #fff;
+        box-shadow: 0 14px 36px rgba(16, 72, 63, .18);
+    }
+
+    .ks-admin-notification-menu[hidden] { display: none !important; }
+    .ks-admin-notification-menu-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-bottom: 1px solid #E9EFEC; }
+    .ks-admin-notification-menu-head h2 { margin: 0; color: #10483F; font-size: 15px; font-weight: 750; }
+    #admin-notification-status { color: #647570; font-size: 11px; }
+    .ks-admin-notification-item { display: block; width: 100%; padding: 13px 16px; border: 0; border-bottom: 1px solid #EEF2F0; color: #344840; background: #fff; text-align: left; cursor: pointer; }
+    .ks-admin-notification-item:hover { background: #F7FAF8; }
+    .ks-admin-notification-item.is-unread { border-left: 3px solid #C83232; background: #FFF8F7; }
+    .ks-admin-notification-item.is-read { color: #647570; }
+    .ks-admin-notification-title { display: block; color: #10483F; font-size: 13px; font-weight: 700; }
+    .ks-admin-notification-message { margin: 5px 0; font-size: 12px; line-height: 1.45; }
+    .ks-admin-notification-date,
+    .ks-admin-notification-state { color: #647570; font-size: 10px; }
+    .ks-admin-notification-state { display: inline-block; margin-top: 5px; font-weight: 700; }
+    .ks-admin-notification-item.is-unread .ks-admin-notification-state { color: #A52727; }
+    .ks-admin-notification-empty { margin: 0; padding: 20px 16px; color: #647570; font-size: 12px; text-align: center; }
+
+    @media (max-width: 900px) {
+        .ks-admin-sidebar { min-height: auto; padding: 14px 18px; }
+        .ks-admin-nav { max-height: 38vh; }
+        #main:has(> .ks-admin-sidebar) { grid-template-columns: 1fr; min-height: auto; }
+        #main:has(> .ks-admin-sidebar) > #content-start { padding: 20px 23px 26px; }
+    }
+
     .ks-admin-header-logo {
         display: block;
         width: clamp(132px, 16vw, 165px);
@@ -80,6 +274,9 @@
     }
 
     @media (max-width: 640px) {
+        #header { flex-wrap: wrap; padding: 13px 15px !important; }
+        .ks-admin-branding-row { flex: 1 1 100%; flex-wrap: wrap; gap: 10px 14px; }
+        #header #user-tools.ks-admin-user-tools { width: 100%; justify-content: space-between; gap: 10px; }
         .ks-admin-brand-link { gap: 8px; }
         .ks-admin-header-logo { width: clamp(112px, 31vw, 132px); }
         .ks-admin-portal-label { font-size: 17px; }
@@ -89,251 +286,76 @@
         padding: 12px 25px 25px !important;
     }
 
+    body.delete-confirmation {
+        color-scheme: light;
+        color: #344840 !important;
+        background: #F4F7FC !important;
+    }
+
+    body.delete-confirmation #main,
+    body.delete-confirmation #content-start {
+        background: #F4F7FC !important;
+    }
+
+    body.delete-confirmation #content {
+        box-sizing: border-box;
+        padding: 26px 30px !important;
+        border: 1px solid #DCE7E3;
+        border-radius: 14px;
+        color: #344840 !important;
+        background: #FFFFFF;
+        box-shadow: 0 5px 18px rgba(20, 62, 53, .06);
+    }
+
+    body.delete-confirmation #content h1,
+    body.delete-confirmation #content h2 {
+        color: #10483F !important;
+    }
+
+    body.delete-confirmation #content p,
+    body.delete-confirmation #content li {
+        color: #344840 !important;
+        line-height: 1.55;
+    }
+
+    body.delete-confirmation #content a:not(.button) {
+        color: #145B50 !important;
+    }
+
+    body.delete-confirmation #content form > div {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+        margin-top: 22px;
+    }
+
+    body.delete-confirmation #content form input[type="submit"] {
+        padding: 10px 16px;
+        border: 0;
+        border-radius: 8px;
+        color: #FFFFFF !important;
+        background: #B42318 !important;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    body.delete-confirmation #content form .cancel-link {
+        display: inline-block;
+        padding: 10px 16px;
+        border: 0;
+        border-radius: 8px;
+        color: #FFFFFF !important;
+        background: #344840 !important;
+        text-decoration: none;
+    }
+
+    body.delete-confirmation #content form input[type="submit"]:focus-visible,
+    body.delete-confirmation #content form .cancel-link:focus-visible {
+        outline: 3px solid #E5A33B;
+        outline-offset: 3px;
+    }
+
 </style>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-        if (window.location.pathname !== '/admin/') return;
-
-        const statusNode = document.getElementById('analyticsStatus');
-        const retryButton = document.getElementById('retryAnalytics');
-        const chartRegistry = {};
-        const chartPairs = [
-            ['statusChart', 'statusChartEmpty'],
-            ['serviceChart', 'serviceChartEmpty'],
-            ['roleChart', 'roleChartEmpty'],
-            ['ratingChart', 'ratingChartEmpty']
-        ];
-        let requestInFlight = false;
-        let requestSequence = 0;
-
-        function updateStatus(message, state) {
-            statusNode.textContent = message;
-            statusNode.className = 'ks-admin-status' + (state ? ' is-' + state : '');
-            retryButton.classList.toggle('is-visible', state === 'error');
-            retryButton.disabled = requestInFlight;
-        }
-
-        function resetCharts(message) {
-            chartPairs.forEach(function (pair) {
-                const canvas = document.getElementById(pair[0]);
-                const emptyState = document.getElementById(pair[1]);
-                if (chartRegistry[pair[0]]) {
-                    chartRegistry[pair[0]].destroy();
-                    delete chartRegistry[pair[0]];
-                }
-                canvas.hidden = true;
-                emptyState.textContent = message;
-                emptyState.hidden = false;
-                canvas.parentElement.style.height = '';
-                canvas.parentElement.style.width = '';
-            });
-        }
-
-        function shortenAxisLabel(value) {
-            const label = String(value);
-            return label.length > 24 ? label.slice(0, 21) + '...' : label;
-        }
-
-        function drawChart(canvasId, emptyId, labels, values, config, variableWidth) {
-            const canvas = document.getElementById(canvasId);
-            const emptyState = document.getElementById(emptyId);
-            const hasData = Array.isArray(labels) && Array.isArray(values) &&
-                labels.length > 0 && values.some(function (value) { return Number(value) > 0; });
-
-            if (chartRegistry[canvasId]) {
-                chartRegistry[canvasId].destroy();
-                delete chartRegistry[canvasId];
-            }
-
-            if (!hasData) {
-                canvas.hidden = true;
-                emptyState.textContent = 'No data available yet.';
-                emptyState.hidden = false;
-                return false;
-            }
-
-            if (typeof Chart === 'undefined') {
-                canvas.hidden = true;
-                emptyState.textContent = 'Charts could not load. Refresh the page to try again.';
-                emptyState.hidden = false;
-                return null;
-            }
-
-            canvas.hidden = false;
-            emptyState.hidden = true;
-            if (variableWidth) {
-                const chartFrame = canvas.parentElement.parentElement;
-                canvas.parentElement.style.height = '300px';
-                canvas.parentElement.style.width = Math.max(chartFrame.clientWidth, labels.length * 86) + 'px';
-            }
-
-            try {
-                chartRegistry[canvasId] = new Chart(canvas, config);
-                return true;
-            } catch (error) {
-                canvas.hidden = true;
-                emptyState.textContent = 'This chart could not be displayed.';
-                emptyState.hidden = false;
-                return null;
-            }
-        }
-
-        function buildCharts(data) {
-            const commonOptions = {
-                responsive: true,
-                maintainAspectRatio: false,
-                resizeDelay: 150,
-                plugins: {
-                    legend: { labels: { color: '#52645E', usePointStyle: true, padding: 16 } },
-                    tooltip: { callbacks: { title: function (items) { return items.length ? items[0].label : ''; } } }
-                }
-            };
-            const statusDrawn = drawChart('statusChart', 'statusChartEmpty', data.status_labels, data.status_data, {
-                type: 'doughnut',
-                data: {
-                    labels: data.status_labels,
-                    datasets: [{
-                        data: data.status_data,
-                        backgroundColor: ['#145B50', '#E5A33B', '#79A99D', '#C6D8D1', '#B96B59', '#879A93'],
-                        borderColor: '#FFFFFF',
-                        borderWidth: 2
-                    }]
-                },
-                options: Object.assign({}, commonOptions, {
-                    cutout: '64%',
-                    plugins: Object.assign({}, commonOptions.plugins, { legend: { position: 'bottom', labels: commonOptions.plugins.legend.labels } })
-                })
-            }, false);
-
-            const serviceDrawn = drawChart('serviceChart', 'serviceChartEmpty', data.service_labels, data.service_data, {
-                type: 'bar',
-                data: {
-                    labels: data.service_labels,
-                    datasets: [{ label: 'Bookings', data: data.service_data, backgroundColor: '#398578', borderRadius: 5, barThickness: 'flex', maxBarThickness: 22 }]
-                },
-                options: Object.assign({}, commonOptions, {
-                    indexAxis: 'x',
-                    plugins: Object.assign({}, commonOptions.plugins, { legend: { display: false } }),
-                    scales: {
-                        x: { grid: { display: false }, ticks: { autoSkip: false, minRotation: 30, maxRotation: 60, color: '#52645E', callback: function (value) { return shortenAxisLabel(this.getLabelForValue(value)); } } },
-                        y: { beginAtZero: true, grid: { color: '#E8EFEC' }, ticks: { precision: 0, color: '#647570' } }
-                    }
-                })
-            }, true);
-
-            const roleDrawn = drawChart('roleChart', 'roleChartEmpty', data.role_labels, data.role_data, {
-                type: 'pie',
-                data: {
-                    labels: data.role_labels,
-                    datasets: [{ data: data.role_data, backgroundColor: ['#145B50', '#E5A33B', '#8CAFA4'], borderColor: '#FFFFFF', borderWidth: 2 }]
-                },
-                options: Object.assign({}, commonOptions, {
-                    plugins: Object.assign({}, commonOptions.plugins, { legend: { position: 'bottom', labels: commonOptions.plugins.legend.labels } })
-                })
-            }, false);
-
-            const ratingDrawn = drawChart('ratingChart', 'ratingChartEmpty', data.provider_labels, data.provider_ratings, {
-                type: 'bar',
-                data: {
-                    labels: data.provider_labels,
-                    datasets: [{ label: 'Average rating', data: data.provider_ratings, backgroundColor: '#E5A33B', borderRadius: 5, barThickness: 'flex', maxBarThickness: 22 }]
-                },
-                options: Object.assign({}, commonOptions, {
-                    indexAxis: 'x',
-                    plugins: Object.assign({}, commonOptions.plugins, { legend: { display: false } }),
-                    scales: {
-                        x: { grid: { display: false }, ticks: { autoSkip: false, minRotation: 30, maxRotation: 60, color: '#52645E', callback: function (value) { return shortenAxisLabel(this.getLabelForValue(value)); } } },
-                        y: { beginAtZero: true, max: 5, grid: { color: '#E8EFEC' }, ticks: { stepSize: 1, color: '#647570' } }
-                    }
-                })
-            }, true);
-
-            return [statusDrawn, serviceDrawn, roleDrawn, ratingDrawn];
-        }
-
-        function validateAnalytics(data) {
-            const kpis = ['total_customers', 'total_providers', 'total_bookings', 'completed_bookings', 'cancelled_bookings'];
-            const pairs = [
-                ['status_labels', 'status_data'],
-                ['service_labels', 'service_data'],
-                ['role_labels', 'role_data'],
-                ['provider_labels', 'provider_ratings']
-            ];
-            if (!data || typeof data !== 'object' || Array.isArray(data)) {
-                throw new Error('The analytics response is not a valid object.');
-            }
-            kpis.forEach(function (key) {
-                if (typeof data[key] !== 'number' || !Number.isFinite(data[key]) || data[key] < 0) {
-                    throw new Error('The analytics response is missing a valid ' + key + ' value.');
-                }
-            });
-            pairs.forEach(function (pair) {
-                const labels = data[pair[0]];
-                const values = data[pair[1]];
-                if (!Array.isArray(labels) || !Array.isArray(values) || labels.length !== values.length ||
-                    !labels.every(function (label) { return typeof label === 'string'; }) ||
-                    !values.every(function (value) { return typeof value === 'number' && Number.isFinite(value) && value >= 0; })) {
-                    throw new Error('The analytics response contains invalid ' + pair[0] + ' or ' + pair[1] + ' data.');
-                }
-            });
-        }
-
-        function loadAnalytics() {
-            if (requestInFlight) return;
-            requestInFlight = true;
-            const thisRequest = ++requestSequence;
-            retryButton.disabled = true;
-            retryButton.classList.remove('is-visible');
-            updateStatus('Loading analytics...', '');
-            ['totalCustomers', 'totalProviders', 'totalBookings', 'completedBookings', 'cancelledBookings'].forEach(function (id) {
-                document.getElementById(id).textContent = '...';
-            });
-            resetCharts('Loading chart data...');
-
-            fetch('/admin-analytics/', { headers: { 'Accept': 'application/json' } })
-                .then(function (response) {
-                    if (!response.ok) throw new Error('Analytics request failed.');
-                    return response.json();
-                })
-                .then(function (data) {
-                    if (thisRequest !== requestSequence) return;
-                    validateAnalytics(data);
-                    document.getElementById('totalCustomers').textContent = data.total_customers;
-                    document.getElementById('totalProviders').textContent = data.total_providers;
-                    document.getElementById('totalBookings').textContent = data.total_bookings;
-                    document.getElementById('completedBookings').textContent = data.completed_bookings;
-                    document.getElementById('cancelledBookings').textContent = data.cancelled_bookings;
-
-                    const chartResults = buildCharts(data);
-                    if (chartResults.some(function (result) { return result === null; })) {
-                        updateStatus('Summary loaded, but one or more charts could not be displayed.', 'error');
-                    } else if (chartResults.every(function (result) { return result === false; })) {
-                        updateStatus('Analytics loaded. Chart data is not available yet.', '');
-                    } else {
-                        updateStatus('Analytics loaded.', 'success');
-                    }
-                })
-                .catch(function (error) {
-                    if (thisRequest !== requestSequence) return;
-                    ['totalCustomers', 'totalProviders', 'totalBookings', 'completedBookings', 'cancelledBookings'].forEach(function (id) {
-                        document.getElementById(id).textContent = '...';
-                    });
-                    resetCharts('Chart data could not be loaded.');
-                    const detail = error && error.message ? ' ' + error.message : ' Please check your connection.';
-                    updateStatus('Analytics could not be loaded.' + detail + ' Please try again.', 'error');
-                })
-                .finally(function () {
-                    if (thisRequest !== requestSequence) return;
-                    requestInFlight = false;
-                    retryButton.disabled = false;
-                });
-        }
-
-        retryButton.addEventListener('click', loadAnalytics);
-        loadAnalytics();
-    });
-</script>
 {% endblock %}

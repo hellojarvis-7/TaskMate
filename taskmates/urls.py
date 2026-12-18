@@ -8,9 +8,32 @@ from . import views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('admin-analytics/', views.admin_analytics_api, name='admin_analytics_api'),
+    path(
+        'site-preview/customer/',
+        views.customer_portal_preview,
+        name='admin_customer_preview',
+    ),
+    path(
+        'site-preview/customer/profile/',
+        views.customer_profile_preview,
+        name='admin_customer_profile_preview',
+    ),
+    path(
+        'site-preview/provider/',
+        views.provider_portal_preview,
+        name='admin_provider_preview',
+    ),
+    path(
+        'site-preview/provider/<str:section>/',
+        views.provider_portal_preview,
+        name='admin_provider_preview_section',
+    ),
+    path(
+        'site-preview/login/',
+        views.login_page_preview,
+        name='admin_login_preview',
+    ),
     path('users/', include('users.urls')),
-    path('chatbot/', include('chatbot.urls')),
     path('customers/', include('customers.urls')),
     path('servicers/', include('servicers.urls')),
     path('notifications/', include('notifications.urls')),

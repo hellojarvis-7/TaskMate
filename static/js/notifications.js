@@ -82,6 +82,12 @@ if (soundToggle) {
         })
         .then(data => {
             notificationCount.textContent = data.unread_count;
+            notificationCount.setAttribute(
+                'aria-label',
+                data.unread_count === 1
+                    ? '1 unread notification'
+                    : `${data.unread_count} unread notifications`
+            );
 
             notificationCount.classList.toggle(
                 'd-none',
@@ -112,12 +118,16 @@ if (soundToggle) {
             }
 
             data.notifications.forEach(notification => {
-                const item = document.createElement('div');
-                item.className = 'border-bottom p-2';
-
-                if (!notification.is_read) {
-                    item.classList.add('bg-light');
-                }
+                const item = document.createElement('button');
+                item.type = 'button';
+                item.className = `provider-notification-item ${
+                    notification.is_read ? 'is-read' : 'is-unread'
+                }`;
+                item.setAttribute('role', 'listitem');
+                item.setAttribute(
+                    'aria-label',
+                    `${notification.is_read ? 'Read' : 'Unread'} notification: ${notification.title}`
+                );
 
                 const title = document.createElement('strong');
                 title.textContent = notification.title;
@@ -127,10 +137,14 @@ if (soundToggle) {
                 message.textContent = notification.message;
 
                 const date = document.createElement('small');
-                date.className = 'text-muted';
+                date.className = 'd-block text-muted';
                 date.textContent = notification.created_at;
 
-                item.append(title, message, date);
+                const state = document.createElement('span');
+                state.className = 'provider-notification-state';
+                state.textContent = notification.is_read ? 'Read' : 'Unread';
+
+                item.append(title, message, date, state);
 
                 item.addEventListener('click', function () {
                     fetch(`/notifications/${notification.id}/read/`, {
@@ -148,7 +162,6 @@ if (soundToggle) {
                     });
                 });
 
-                item.style.cursor = 'pointer';
                 notificationList.appendChild(item);
             });
         })

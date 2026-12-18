@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% if payment %}Bill KS-{{ payment.pk }}{% else %}Bill summary{% endif %} · Kaam Sathi</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6f4;color:#173a33;font:16px/1.55 system-ui,sans-serif}
+main{max-width:660px;margin:4vh auto;padding:16px}
+article{background:white;border:1px solid #d4e4dd;border-radius:20px;padding:clamp(18px,5vw,40px);overflow-wrap:anywhere}
+header,section,footer{display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap}
+header{color:#116c55;font-weight:750}
+small,p{color:#506861}h1{font-size:1.75rem;line-height:1.2;margin:28px 0 6px}
+h2{font-size:1.08rem;margin-bottom:0}
+section{padding:18px 0;border-top:1px solid #dce6e2}
+section div{flex:1 1 170px}strong{display:block}
+.total{font-size:1.2rem}button{padding:13px 22px;background:#136b55;color:white;border:0;border-radius:10px;font:inherit;font-weight:650;cursor:pointer}
+a{color:#136b55}footer{margin-top:20px}.badge{background:#e8f6ee;border-radius:20px;padding:5px 14px}
+@media print{body{background:white}main{margin:0;max-width:none}article{border:0}footer{display:none}}
+</style>
+</head>
+<body>
+<main>
+<article>
+<header>Kaam Sathi <span class="badge">{% if payment %}Paid · {{ payment.get_method_display }}{% else %}Cash payment due{% endif %}</span></header>
+<h1>{% if payment %}Bill KS-{{ payment.pk }}{% else %}Bill summary{% endif %}</h1>
+<p>Booking #{{ job.pk }} · Appointment {{ details.appointment }}</p>
+{% for message in messages %}<p role="alert">{{ message }}</p>{% endfor %}
+<section>
+<div><small>Customer</small><strong>{{ details.customer }}</strong></div>
+<div><small>Service provider</small><strong>{{ details.provider }}</strong></div>
+</section>
+<section><div><small>Service</small><strong>{{ details.service }}</strong>
+{% if details.description %}<p>{{ details.description|linebreaksbr }}</p>{% endif %}</div>
+<div><small>Accepted quotation</small><strong>NPR {{ amount }}</strong></div></section>
+<section class="total">{% if payment %}Total paid{% else %}Total due{% endif %}<strong>NPR {{ amount }}</strong></section>
+{% if payment %}
+<p>Balance due · NPR 0.00</p>
+<p>{% if payment.bill_details %}Customer confirmed cash payment{% else %}Payment recorded{% endif %} · {{ payment.completed_at|date:"d M Y, h:i A" }} Nepal time</p>
+{% else %}
+<p>Confirm only after handing the provider NPR {{ amount }} in cash. Both of you will receive the bill, and the payment will appear in the admin panel.</p>
+{% endif %}
+<footer>
+<a href="{% url back %}{% if back == 'customer_dashboard' %}#booking-{{ job.pk }}{% endif %}">Back</a>
+{% if payment %}
+<button type="button" onclick="window.print()">Print or save PDF</button>
+{% elif amount %}
+<form method="post" action="{% url 'pay_booking' job.pk %}">
+{% csrf_token %}
+<button type="submit" name="payment_method" value="CASH">Paid by cash</button>
+</form>
+{% endif %}
+</footer>
+</article>
+</main>
+</body>
+</html>
