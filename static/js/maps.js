@@ -12,9 +12,12 @@
         }
         const map = L.map(canvas, {scrollWheelZoom: false}).setView(center || [27.708, 85.324], center ? 15 : 12);
         L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
+            maxZoom: 19,
+            // Identify the site to OpenStreetMap without sharing the booking URL.
+            referrerPolicy: 'strict-origin-when-cross-origin',
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
         }).on('tileerror', () => {
-            error.textContent = 'Some map tiles could not load. Check your connection or use GPS.';
+            error.textContent = 'OpenStreetMap could not load part of the map. Check your connection and browser privacy settings, then reload the page.';
         }).addTo(map);
         return map;
     }
